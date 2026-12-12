@@ -7,6 +7,7 @@ import JaipurMap from '../../components/map/JaipurMap.jsx';
 import ErrorBanner from '../../components/ui/ErrorBanner.jsx';
 import Spinner from '../../components/ui/Spinner.jsx';
 import { formatCountdown, useCountdown } from '../../hooks/useCountdown.js';
+import { useLocationSharing } from '../../hooks/useLocationSharing.js';
 import { useSocketEvents } from '../../realtime/socket.js';
 
 const POLL_MS = 10000; // safety net if a live update is missed
@@ -37,7 +38,7 @@ function AmbulanceCard({ ambulance, onToggle, busy }) {
         </p>
         <p className={`mt-1 text-xs ${age > STALE_MINUTES ? 'text-amber-700' : 'text-slate-500'}`}>
           Location updated {age <= 0 ? 'just now' : `${age} min ago`} ({ambulance.locationSource.toLowerCase()})
-          {age > STALE_MINUTES && ' - too old to receive requests. Live GPS sharing arrives in Stage 6; for the demo run "npm run demo:refresh".'}
+          {age > STALE_MINUTES && ' - too old to receive requests. Turn on location sharing below.'}
         </p>
       </div>
       <div className="flex items-center gap-3">
@@ -141,7 +142,49 @@ function Mission({ mission, onStep, busy, onDashboard }) {
   );
 }
 
-// Driver dashboard: availability, incoming request (2-minute countdown) and the current mission.
+const LOCATION_MODE_KEY = 'jeevanpath_location_mode';
+const MODES = [
+  ['off', 'Off'],
+  ['gps', 'Real GPS'],
+  ['sim', 'Simulated driving (demo)'],
+];
+
+function LocationCard({ mode, onMode, sharing, onMission, eta }) {
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-semibold">Share ambulance location</p>
+          <p className="text-xs text-slate-500">
+            Every {onMission ? '5 seconds (on a mission)' : '60 seconds (waiting for requests)'}. Patients and hospitals see it only during their own mission.
+          </p>
+        </div>
+        <div className="flex overflow-hidden rounded-lg border border-slate-300 text-sm">
+          {MODES.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => onMode(value)}
+              className={`px-3 py-1.5 ${mode === value ? 'bg-slate-900 font-semibold text-white' : 'bg-white hover:bg-slate-100'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="mt-2 text-sm text-slate-600">
+        {mode === 'off' && 'Location sharing is off. Without fresh locations you stop receiving requests after 10 minutes.'}
+        {mode === 'sim' && 'SIMULATED: the ambulance drives in a straight line to the pickup, then to the confirmed hospital (sped up for the demo). Not real GPS.'}
+        {mode === 'gps' && (sharing.waitingForFix ? 'Waiting for the first GPS fix...' : 'Using this device\'s GPS (works only inside the Jaipur demo area).')}
+        {sharing.lastSentAt && ` Last sent ${sharing.lastSentAt.toLocaleTimeString()}.`}
+        {eta && ` ETA to ${eta.target === 'PICKUP' ? 'pickup' : 'hospital'}: about ${eta.minutes} min${eta.method === 'STRAIGHT_LINE_ESTIMATE' ? ' (estimate)' : ''}.`}
+      </p>
+      <ErrorBanner error={sharing.error} />
+    </section>
+  );
+}
+
+// Driver dashboard: availability, location sharing, incoming request (2-minute countdown) and the current mission.
 export default function DriverDashboardPage() {
   const [state, setState] = useState({ loading: true, error: null, data: null, serviceArea: null });
   const [action, setAction] = useState({ busy: null, error: null, notice: null });
@@ -184,6 +227,31 @@ export default function DriverDashboardPage() {
     }
   };
 
+  const [locationMode, setLocationMode] = useState(() => localStorage.getItem(LOCATION_MODE_KEY) ?? 'off');
+  const chooseMode = (mode) => {
+    localStorage.setItem(LOCATION_MODE_KEY, mode);
+    setLocationMode(mode);
+  };
+  // Each accepted update moves "You" on the map and refreshes the ETA without reloading the whole dashboard.
+  const sharing = useLocationSharing({
+    mode: locationMode,
+    ambulance: state.data?.ambulance,
+    mission: state.data?.mission,
+    onUpdate: (result) =>
+      setState((s) =>
+        s.data?.ambulance
+          ? {
+              ...s,
+              data: {
+                ...s.data,
+                ambulance: { ...s.data.ambulance, location: result.location, lastLocationAt: result.lastLocationAt, locationSource: result.locationSource },
+                mission: s.data.mission && result.eta ? { ...s.data.mission, eta: result.eta } : s.data.mission,
+              },
+            }
+          : s,
+      ),
+  });
+
   if (state.loading) return <Spinner label="Loading your dashboard..." />;
   if (!state.data) return <ErrorBanner error={state.error} onRetry={load} />;
 
@@ -199,6 +267,7 @@ export default function DriverDashboardPage() {
         <AmbulanceCard ambulance={ambulance} busy={action.busy === 'availability'} onToggle={(available) => run('availability', () => driverApi.setAvailability(available))} />
       )}
 
+      {ambulance && <LocationCard mode={locationMode} onMode={chooseMode} sharing={sharing} onMission={Boolean(mission)} eta={mission?.eta} />}
       <ErrorBanner error={action.error} />
       {action.notice && <p className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">{action.notice}</p>}
 

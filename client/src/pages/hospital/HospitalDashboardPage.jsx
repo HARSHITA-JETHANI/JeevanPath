@@ -109,7 +109,10 @@ function CaseCard({ item, children, highlight }) {
       {item.ambulance && (
         <p className="mt-2 text-sm text-slate-600">
           Ambulance {item.ambulance.registrationNumber} ({item.ambulance.vehicleLevel})
-          {item.ambulance.straightLineKm != null && ` · about ${item.ambulance.straightLineKm} km away (straight line)`}
+          {item.eta
+            ? ` · arriving in about ${item.eta.minutes} min${item.eta.method === 'STRAIGHT_LINE_ESTIMATE' ? ' (estimate)' : ''}`
+            : item.ambulance.straightLineKm != null && ` · about ${item.ambulance.straightLineKm} km away (straight line)`}
+          {item.ambulance.locationSource === 'SIMULATED' && ' · simulated position'}
           {item.driver && (
             <>
               {' '}
@@ -147,8 +150,17 @@ export default function HospitalDashboardPage() {
   }, [load]);
 
   useSocketEvents(
-    ['hospital:incoming', 'hospital:update'],
-    (name) => {
+    ['hospital:incoming', 'hospital:update', 'ambulance:location'],
+    (name, payload) => {
+      if (name === 'ambulance:location') {
+        // Move that ambulance on the map and update its ETA, without reloading the dashboard.
+        const move = (item) =>
+          item.emergencyId === payload.emergencyId && item.ambulance
+            ? { ...item, eta: payload.eta ?? item.eta, ambulance: { ...item.ambulance, location: { lat: payload.lat, lng: payload.lng }, locationSource: payload.source } }
+            : item;
+        setState((s) => (s.data ? { ...s, data: { ...s.data, incoming: s.data.incoming.map(move), active: s.data.active.map(move) } } : s));
+        return;
+      }
       if (name === 'hospital:incoming') setAction((a) => ({ ...a, notice: 'New incoming patient - please accept or reject.' }));
       load();
     },

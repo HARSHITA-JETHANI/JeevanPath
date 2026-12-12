@@ -9,6 +9,7 @@ import { fromGeoPoint } from '../../utils/geoPoint.js';
 import { getAllowedNextStatuses } from '../timeline/index.js';
 import { ACTIVE_MISSION_STATUSES, DRIVER_PROGRESS_STATUSES } from './dispatchService.js';
 import { ACTIVE_ASSIGNMENT_STATUSES, HOSPITAL_SELECTION_STATUSES } from './hospitalService.js';
+import { etaTargetFor, publicEta } from './locationService.js';
 
 function emergencyBasics(emergency) {
   return {
@@ -77,6 +78,7 @@ export async function getDriverDashboard(driverUser) {
       patientName: mission.patientName,
       patientPhone: mission.phone,
       ...(await hospitalPart(mission)),
+      eta: publicEta(mission.eta, etaTargetFor(mission.status)),
       // Leaving for the hospital needs an acknowledged hospital (CZ-4 also enforces this), so hide it until then.
       nextSteps: getAllowedNextStatuses(mission.status, ACTOR_TYPES.DRIVER)
         .filter((status) => DRIVER_PROGRESS_STATUSES.includes(status))

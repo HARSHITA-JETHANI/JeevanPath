@@ -13,6 +13,7 @@ import { generatePublicId } from '../../utils/publicId.js';
 import { findAndRankAmbulances } from '../ambulanceMatching/index.js';
 import { recordEmergencyCreated } from '../timeline/index.js';
 import { ACTIVE_MISSION_STATUSES, ambulancesTriedThisRound } from './dispatchService.js';
+import { etaTargetFor, publicEta } from './locationService.js';
 import { generateTrackingToken, hashTrackingToken } from './trackingToken.js';
 
 const PUBLIC_ID_ATTEMPTS = 5;
@@ -109,6 +110,7 @@ function ambulanceSummary(ambulance) {
     vehicleLevelLabel: VEHICLE_LEVEL_LABELS[ambulance.vehicleLevel] ?? ambulance.vehicleLevel,
     operatorName: ambulance.operatorName,
     location: fromGeoPoint(ambulance.location),
+    locationSource: ambulance.locationSource,
   };
 }
 
@@ -127,6 +129,8 @@ export async function getPatientView(emergencyId) {
   view.request = null;
   view.assigned = null;
   view.serverNow = new Date().toISOString();
+  // Live ETA for the current leg (to the pickup point, then to the hospital), from the driver's location updates.
+  view.eta = publicEta(emergency.eta, etaTargetFor(emergency.status));
 
   if (emergency.status === EMERGENCY_STATUS.AMBULANCE_REQUESTED && emergency.currentRequest) {
     const request = emergency.currentRequest;

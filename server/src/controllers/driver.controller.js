@@ -5,6 +5,7 @@ import {
   updateMissionStatus,
 } from '../services/lifecycle/dispatchService.js';
 import { getDriverDashboard } from '../services/lifecycle/driverService.js';
+import { updateDriverLocation } from '../services/lifecycle/locationService.js';
 import { getHospitalOptions, selectHospital, withdrawHospital } from '../services/lifecycle/hospitalService.js';
 import { sendSuccess } from '../utils/respond.js';
 
@@ -53,4 +54,8 @@ export async function chooseHospital(req, res) {
 export async function withdrawHospitalChoice(req, res) {
   await withdrawHospital(req.validated.params.id, req.user);
   await dashboard(req, res);
+}
+// POST /api/driver/location  { lat, lng, source: GPS|SIMULATED, accuracyMeters? } -> { accepted, location, eta }
+export async function location(req, res) {
+  sendSuccess(res, await updateDriverLocation(req.user, req.body));
 }

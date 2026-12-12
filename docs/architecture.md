@@ -119,7 +119,12 @@ Stage 5 hospital step: `GET /driver/emergencies/:id/hospital-options` (CZ-2, re-
 `POST /driver/emergencies/:id/hospital` `{ hospitalId }`, `POST …/hospital/withdraw`, `GET /hospital/dashboard`,
 `PATCH /hospital/capacity`, `POST /hospital/emergencies/:id/acknowledge|reject|complete` (code in
 `services/lifecycle/hospitalService.js` and `hospitalDashboardService.js`). Socket events: `hospital:incoming`,
-`hospital:update`, `driver:hospital-update`, `driver:mission-completed`. `ambulance-options` answers
+`hospital:update`, `driver:hospital-update`, `driver:mission-completed`.
+Stage 6 live location: `POST /driver/location` `{ lat, lng, source: GPS|SIMULATED }` (Jaipur only, `422
+OUTSIDE_SERVICE_AREA`; faster than `LOCATION_MIN_INTERVAL_SECONDS` -> `{ accepted: false, reason: 'TOO_SOON' }`).
+During a mission it emits `ambulance:location` to the patient room (and the hospital room once a hospital is chosen)
+and refreshes `Emergency.eta` (pickup or hospital leg) at most every `ETA_REFRESH_SECONDS`
+(`services/lifecycle/locationService.js`). The client sends every 5 s on a mission, every 60 s while available. `ambulance-options` answers
 `409 NOT_SEARCHING` unless the status is SEARCHING or NO_AMBULANCE_AVAILABLE, and skips ambulances already asked in
 the current dispatch round.
 

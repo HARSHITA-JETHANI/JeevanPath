@@ -105,8 +105,27 @@ export default function TrackPage() {
 
   // Live updates: join this request's room (token checked by the server) and reload on every change.
   useSocketEvents(
-    ['emergency:status'],
-    (_name, payload) => payload?.publicId === publicId && reload({ quiet: true }),
+    ['emergency:status', 'ambulance:location'],
+    (name, payload) => {
+      if (payload?.publicId !== publicId) return;
+      if (name === 'emergency:status') {
+        reload({ quiet: true });
+        return;
+      }
+      // Live position: move the ambulance marker and update the ETA without reloading everything.
+      setBase((b) => {
+        const assigned = b.emergency?.assigned;
+        if (!assigned?.ambulance) return b;
+        return {
+          ...b,
+          emergency: {
+            ...b.emergency,
+            eta: payload.eta ?? b.emergency.eta,
+            assigned: { ...assigned, ambulance: { ...assigned.ambulance, location: { lat: payload.lat, lng: payload.lng }, locationSource: payload.source } },
+          },
+        };
+      });
+    },
     (socket) => {
       if (!token) return;
       socket.emit('emergency:subscribe', { publicId, token });

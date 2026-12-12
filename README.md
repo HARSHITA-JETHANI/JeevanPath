@@ -12,7 +12,8 @@ ambulance list), CZ-3 (request validation, by CodeZero) and its Stage 3 integrat
 timeline, by CodeZero) and Stage 4 (dispatch: driver request with 2-minute deadline, automatic reassignment,
 cancel, driver mission steps, live updates), CZ-2 (hospital matching, by CodeZero) and Stage 5 (driver chooses
 a hospital, hospital accepts with an atomic bed reservation or rejects, bed released on cancel, hospital
-dashboard, handover) complete. Next: Stage 6 (live GPS, maps and polish). See [docs/architecture.md](docs/architecture.md).
+dashboard, handover) and Stage 6 (live ambulance location from real or simulated GPS, live ETA, moving maps)
+complete. All four CodeZero features (CZ-1 to CZ-4) are integrated. See [docs/architecture.md](docs/architecture.md).
 
 ## Tech stack
 
@@ -59,6 +60,19 @@ During demos, keep seeded ambulances searchable (simulated heartbeat) in a secon
 npm run demo:heartbeat
 ```
 
+## Demo walkthrough (about 5 minutes)
+
+1. Patient (normal browser window): open http://localhost:5173, describe the emergency, place the pickup in Jaipur,
+   choose an ambulance. Keep the private tracking link.
+2. Driver (a private/incognito window, so the login does not clash): log in as that ambulance's driver, choose
+   **Simulated driving (demo)**, press **Accept** within 2 minutes. Watch the ambulance move on the patient's map.
+3. Driver: choose a hospital from the list (**Send patient here**).
+4. Hospital (log out the driver in that window, or use a third browser): log in as that hospital's staff and press
+   **Accept & reserve bed**.
+5. Driver: mark the steps up to **At the hospital**. Hospital: **Confirm patient handover**.
+
+One browser window can only be logged in as one person at a time (one session cookie).
+
 ## Demo accounts
 
 All accounts are fictional and share the password from `SEED_DEMO_PASSWORD` in `server/.env`.
@@ -88,6 +102,10 @@ docs/     architecture, shared contracts, CodeZero development record
 
 - **Routing**: the public OSRM demo server is fair-use only. If it fails, ETAs fall back to a straight-line estimate
   and are labelled as such.
-- **GPS**: real browser geolocation when available; a clearly labelled simulated mode replays the route for demos.
+- **GPS**: the driver chooses Off / Real GPS / Simulated driving. Real GPS works only inside the Jaipur demo area.
+  Simulated driving moves the ambulance in a straight line (sped up) to the pickup, then to the confirmed hospital;
+  it is stored and shown as "simulated" everywhere.
+- **Live ETA**: recalculated at most once a minute per mission (to respect the public OSRM server), so it can lag
+  a little behind the moving marker.
 - **Demo heartbeat**: refreshes seeded ambulance timestamps so they stay searchable while their drivers are not logged in.
 - **Data**: all hospitals, ambulances, drivers and staff are fictional.

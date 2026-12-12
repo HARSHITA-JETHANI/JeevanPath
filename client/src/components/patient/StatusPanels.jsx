@@ -114,8 +114,20 @@ export function AssignedAmbulance({ emergency, onCancel, busy, canCancel }) {
           </a>
         </p>
       )}
-      {assigned?.etaMinutesAtAcceptance != null && status === 'ACCEPTED' && (
-        <p className="text-sm text-slate-600">Expected in about {assigned.etaMinutesAtAcceptance} min (when accepted).</p>
+      {emergency.eta ? (
+        <p className="mt-2 text-lg font-bold text-emerald-900" aria-live="polite">
+          {emergency.eta.target === 'PICKUP' ? 'Arriving in' : 'At the hospital in'} about {emergency.eta.minutes} min
+          <span className="ml-1 text-xs font-normal text-slate-600">
+            ({emergency.eta.method === 'STRAIGHT_LINE_ESTIMATE' ? 'estimate' : 'road route'}, updated{' '}
+            {new Date(emergency.eta.computedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})
+          </span>
+        </p>
+      ) : (
+        assigned?.etaMinutesAtAcceptance != null &&
+        status === 'ACCEPTED' && <p className="text-sm text-slate-600">Expected in about {assigned.etaMinutesAtAcceptance} min (when accepted).</p>
+      )}
+      {assigned?.ambulance?.locationSource === 'SIMULATED' && (
+        <p className="text-xs text-slate-500">Ambulance position is simulated for this demo.</p>
       )}
       {emergency.hospital && (
         <p className="mt-2 rounded-lg bg-white/70 p-2 text-sm">

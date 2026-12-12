@@ -1,13 +1,14 @@
 // What the hospital dashboard shows. Patient name/phone are only given AFTER the hospital acknowledges (privacy):
 // an incoming request shows the emergency type, patient count, notes and the ambulance/driver.
 
-import { HOSPITAL_ASSIGNMENT_STATUS as H, VEHICLE_LEVEL_LABELS } from '../../config/constants.js';
+import { ETA_TARGET, HOSPITAL_ASSIGNMENT_STATUS as H, VEHICLE_LEVEL_LABELS } from '../../config/constants.js';
 import { getCategoryRequirements } from '../../config/emergencyCategories.js';
 import { EMERGENCY_STATUS as S, EMERGENCY_STATUS_LABELS, TERMINAL_STATUSES } from '../../config/emergencyStatus.js';
 import { Ambulance, Emergency, Hospital, User } from '../../models/index.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { fromGeoPoint } from '../../utils/geoPoint.js';
 import { haversineMeters } from '../routing/geo.js';
+import { etaTargetFor, publicEta } from './locationService.js';
 
 const RECENT_LIMIT = 5;
 
@@ -53,12 +54,15 @@ async function caseView(emergency, hospital) {
       vehicleLevelLabel: VEHICLE_LEVEL_LABELS[ambulance.vehicleLevel] ?? ambulance.vehicleLevel,
       location: ambulanceLocation,
       lastLocationAt: ambulance.lastLocationAt,
-      // Straight-line distance only (labelled as such in the UI); road ETAs come with live GPS in Stage 6.
+      locationSource: ambulance.locationSource,
+      // Straight-line distance (labelled in the UI); the road ETA is in eta below.
       straightLineKm: ambulanceLocation
         ? Math.round(haversineMeters(ambulanceLocation, fromGeoPoint(hospital.location)) / 100) / 10
         : null,
     },
     driver: driver && { name: driver.name, phone: driver.phone },
+    // Live road ETA to this hospital once the patient is on board (from the driver's location updates).
+    eta: etaTargetFor(emergency.status) === ETA_TARGET.HOSPITAL ? publicEta(emergency.eta, ETA_TARGET.HOSPITAL) : null,
     canComplete: emergency.status === S.AT_HOSPITAL && assignment.status === H.ACKNOWLEDGED,
     updatedAt: emergency.updatedAt,
   };
