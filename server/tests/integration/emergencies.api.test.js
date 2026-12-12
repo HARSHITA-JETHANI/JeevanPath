@@ -101,6 +101,37 @@ describe('POST /api/emergencies', () => {
     expect(await Emergency.countDocuments()).toBe(0);
   });
 
+  it('normalises the phone number before saving (CZ-3 schema)', async () => {
+    const res = await request(app)
+      .post('/api/emergencies')
+      .send({ ...validBody(), phone: '098123 45678', patientName: '  Asha Demo  ' });
+
+    expect(res.status).toBe(201);
+    const stored = await Emergency.findOne({ publicId: res.body.data.emergency.publicId });
+    expect(stored.phone).toBe('+919812345678');
+    expect(stored.patientName).toBe('Asha Demo');
+  });
+
+  it('answers 422 OUT_OF_SERVICE_AREA for a pickup outside Jaipur and saves nothing', async () => {
+    const res = await request(app)
+      .post('/api/emergencies')
+      .send({ ...validBody(), pickup: { lat: 28.6139, lng: 77.209, source: 'MANUAL' } });
+
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('OUT_OF_SERVICE_AREA');
+    expect(res.body.error.message).toMatch(/112/);
+    expect(await Emergency.countDocuments()).toBe(0);
+  });
+
+  it('lists every invalid field with its path', async () => {
+    const res = await request(app)
+      .post('/api/emergencies')
+      .send({ ...validBody(), phone: '12345', patientCount: '2', pickup: { lat: 'x', lng: 75.78, source: 'MANUAL' } });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.details.map((d) => d.field).sort()).toEqual(['patientCount', 'phone', 'pickup.lat']);
+  });
+
   it('rejects a non-object body', async () => {
     const res = await request(app).post('/api/emergencies').send([validBody()]);
     expect(res.status).toBe(400);
@@ -116,6 +147,12 @@ describe('GET /api/emergencies/:publicId', () => {
     expect(res.status).toBe(200);
     expect(res.body.data.emergency).toMatchObject({ publicId: emergency.publicId, patientName: 'Ravi Demo' });
     expect(res.body.data.emergency.statusLabel).toEqual(expect.any(String));
+  });
+
+  it('rejects a malformed request number with 400 before any database lookup', async () => {
+    const res = await withToken(request(app).get('/api/emergencies/not-an-id'), 'x'.repeat(43));
+    expect(res.status).toBe(400);
+    expect(res.body.error.details[0].field).toBe('params.publicId');
   });
 
   it('gives the same 404 for a wrong token and for no token', async () => {

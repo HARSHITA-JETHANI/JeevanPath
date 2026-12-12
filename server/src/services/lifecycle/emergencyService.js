@@ -1,6 +1,6 @@
 // Patient-side emergency lifecycle (Claude-owned): create a request, show it to the patient, list ambulance options.
-// Ambulance discovery/ranking is delegated to CZ-1 (findAndRankAmbulances). Request validation is CZ-3's job;
-// the Mongoose schema is the second line of defence until CZ-3's validate() is mounted on the routes.
+// Ambulance discovery/ranking is delegated to CZ-1 (findAndRankAmbulances). Requests are validated on the routes
+// by CZ-3's validate(); the Mongoose schema stays as a second line of defence.
 
 import { VEHICLE_LEVEL_LABELS } from '../../config/constants.js';
 import { getCategoryRequirements } from '../../config/emergencyCategories.js';

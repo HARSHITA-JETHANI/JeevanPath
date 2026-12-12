@@ -16,7 +16,7 @@ import { pointSchema } from './shared/pointSchema.js';
 
 const { ObjectId } = Schema.Types;
 
-// Database-level rules are a second line of defence. HTTP request validation is CZ-3's job.
+// Database-level rules are a second line of defence. HTTP request validation: CZ-3 (middleware/validate.js).
 
 const pickupSchema = new Schema(
   {

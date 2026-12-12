@@ -7,8 +7,8 @@ free bed from the top three recommendations.
 > Student MERN project with **fictional** demo data. It is **not** connected to India's 108/112 emergency services.
 > In a real emergency, call **112**.
 
-**Status:** Stage 1 (foundation), CZ-1 (ambulance ranking, by CodeZero) and Stage 2 (patient request form and ranked
-ambulance list) complete. Next: CZ-3. See [docs/architecture.md](docs/architecture.md).
+**Status:** Stage 1 (foundation), CZ-1 (ambulance ranking, by CodeZero), Stage 2 (patient request form and ranked
+ambulance list), CZ-3 (request validation, by CodeZero) and its Stage 3 integration complete. Next: CZ-4. See [docs/architecture.md](docs/architecture.md).
 
 ## Tech stack
 

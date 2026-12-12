@@ -92,6 +92,20 @@ The allowed transitions table belongs to CZ-4.
 - `middleware/trackingAccess.js`: `requireTrackingAccess` for `/:publicId` routes (sets `req.emergency`, `req.actor`).
 - `services/lifecycle/trackingToken.js`: `generateTrackingToken()`, `hashTrackingToken()`, `verifyTrackingToken()`.
 
+## Integrated CodeZero modules
+
+- **CZ-1** `services/ambulanceMatching/index.js`: `findAndRankAmbulances({ pickup, category, patientCount,
+  excludeAmbulanceIds = [], limit = 5 })` -> `{ candidates, meta }` (meta.emptyReason: `NONE_IN_RADIUS`,
+  `NONE_MATCH_CAPABILITY`, `NONE_MATCH_CAPACITY`), `isAmbulanceEligible`, `rankAmbulanceCandidates`,
+  `getTravelMetrics({ origins, destinations })`, `haversineMeters(a, b)`. Never returns driver data.
+- **CZ-3** `middleware/validate.js`: `validate({ body, params, query })` (Zod schemas). Success: `req.body` is the
+  parsed body (unknown keys stripped), all parts in `req.validated`. Failure: `400 VALIDATION_ERROR` with
+  `details: [{ field, message }]` (`pickup.lat`, `params.publicId`, `body`), or `422 OUT_OF_SERVICE_AREA` when the
+  only problem is a pickup outside Jaipur.
+  `validators/emergency.schemas.js`: `emergencyCreateSchema` (phone normalised to `+91XXXXXXXXXX`),
+  `selectAmbulanceSchema`, `cancelEmergencySchema`, `publicIdParamSchema`, `isServiceAreaIssue`.
+  `validators/auth.schemas.js` (Claude): `loginSchema`.
+
 ## Test helpers (`server/tests/helpers/`)
 
 Tests use the **local MongoDB service** (no download). Each Vitest worker uses database `jeevanpath_test_<n>`.
