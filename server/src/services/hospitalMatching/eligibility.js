@@ -1,4 +1,4 @@
-// Pure hospital eligibility check (CZ-2). No database access.
+// Pure hospital eligibility check. No database access.
 // Hard filters come from the category's `hospital` block in config/emergencyCategories.js.
 
 import { getCategoryRequirements } from '../../config/emergencyCategories.js';

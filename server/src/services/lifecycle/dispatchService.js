@@ -1,7 +1,7 @@
 // Dispatch: the patient's ambulance choice, the driver's 2-minute answer window, automatic
 // sequential reassignment, cancellation and the driver's mission progress.
 //
-// Building blocks from CodeZero: CZ-1 findAndRankAmbulances (who to ask next) and CZ-4 transitionEmergency (the
+// Building blocks: findAndRankAmbulances (who to ask next) and transitionEmergency (the
 // ONLY way Emergency.status changes - one guarded write, recorded in the timeline). Ambulance reservation is a
 // second conditional write (AVAILABLE -> REQUESTED only if still AVAILABLE), undone if the status change fails.
 // Only one driver is asked at a time.
@@ -24,7 +24,7 @@ const S = EMERGENCY_STATUS;
 
 export const SYSTEM_ACTOR = Object.freeze({ type: ACTOR_TYPES.SYSTEM, userId: null, displayName: 'JeevanPath' });
 
-// Driver-controlled mission steps (hospital arrival rules are enforced by CZ-4's transition table).
+// Driver-controlled mission steps (hospital arrival rules are enforced by the transition table).
 export const DRIVER_PROGRESS_STATUSES = Object.freeze([
   S.EN_ROUTE_TO_PICKUP,
   S.AT_PICKUP,
@@ -284,7 +284,7 @@ export async function acceptRequest(emergencyId, driverUser) {
     { $set: { status: AMBULANCE_STATUS.ON_MISSION } },
   );
   announceStatus(emergency);
-  // Top suitable hospitals (CZ-2) for the driver. Never fails the accept: errors are logged, the driver can refresh.
+  // Top suitable hospitals for the driver. Never fails the accept: errors are logged, the driver can refresh.
   await generateRecommendationsSafely(emergency);
   return emergency;
 }
@@ -382,7 +382,7 @@ export async function searchAgain(emergencyId, actor) {
   return emergency;
 }
 
-/** Patient cancels (allowed until the patient is on board - see CZ-4's table). Frees whatever was held. */
+/** Patient cancels (allowed until the patient is on board - see the transition table). Frees whatever was held. */
 export async function cancelEmergency(emergencyId, actor, reason = '') {
   const current = await Emergency.findById(emergencyId).lean();
   if (!current) throw new ApiError(404, 'NOT_FOUND', 'Emergency not found');

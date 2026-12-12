@@ -9,7 +9,7 @@ import {
 } from '../../../src/services/timeline/transitions.js';
 import { ApiError } from '../../../src/utils/ApiError.js';
 
-// Literal copy of the CZ-4 specification, so a change to the table must also change this test.
+// Literal copy of the specification, so a change to the table must also change this test.
 const EXPECTED = {
   SEARCHING: { AMBULANCE_REQUESTED: ['PATIENT', 'SYSTEM'], NO_AMBULANCE_AVAILABLE: ['SYSTEM'], CANCELLED: ['PATIENT'] },
   AMBULANCE_REQUESTED: { ACCEPTED: ['DRIVER'], SEARCHING: ['DRIVER', 'SYSTEM'], CANCELLED: ['PATIENT'] },

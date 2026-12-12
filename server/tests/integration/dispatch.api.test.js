@@ -94,7 +94,7 @@ describe('patient selects an ambulance', () => {
     expect(await statusOf(e.id)).toBe(S.SEARCHING);
   });
 
-  it('rejects a malformed ambulance id (CZ-3 schema)', async () => {
+  it('rejects a malformed ambulance id (request schema)', async () => {
     await fleet();
     const e = await createEmergency();
     const res = await e.patient('post', '/select-ambulance').send({ ambulanceId: 'abc' });

@@ -1,4 +1,4 @@
-// Zod schemas for driver routes (used with CZ-3's validate() middleware).
+// Zod schemas for driver routes (used with the validate() middleware).
 import { z } from 'zod';
 import { DRIVER_PROGRESS_STATUSES } from '../services/lifecycle/dispatchService.js';
 

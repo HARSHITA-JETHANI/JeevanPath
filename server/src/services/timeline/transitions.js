@@ -1,4 +1,4 @@
-// The emergency status machine (CZ-4). This is the ONLY place the allowed transitions live.
+// The emergency status machine. This is the ONLY place the allowed transitions live.
 // Pure: no database access. See docs/architecture.md section 2.
 //
 // ALLOWED_TRANSITIONS[from][to] = actor types (ACTOR_TYPES) allowed to make that change.

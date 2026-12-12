@@ -1,7 +1,7 @@
 // Hospital step of a mission: recommendations, the driver's choice, the hospital's answer and beds.
 //
-// Building blocks from CodeZero: CZ-2 findAndRankHospitals / checkHospitalEligibility (which hospitals fit) and
-// CZ-4 transitionEmergency / recordEmergencyEvent (status changes and history).
+// Building blocks: findAndRankHospitals / checkHospitalEligibility (which hospitals fit) and
+// transitionEmergency / recordEmergencyEvent (status changes and history).
 //
 // Flow: driver accepts -> top 3 stored in hospitalRecommendations -> driver chooses one (re-checked live)
 // -> hospitalAssignment AWAITING_ACK -> hospital acknowledges (bed reserved atomically) or rejects (driver chooses
@@ -53,7 +53,7 @@ function announce(emergency) {
 const bedTypeFor = (category) => getCategoryRequirements(category)?.hospital?.bedType ?? BED_TYPES.GENERAL;
 const bedPath = (bedType) => `beds.${bedType}.available`;
 
-// --- recommendations (CZ-2)
+// --- recommendations
 
 /** Ranks hospitals from the ambulance's current position (pickup point if unknown) and stores the list. */
 export async function generateRecommendations(emergency) {

@@ -1,5 +1,5 @@
-// Emergency status values. The ALLOWED TRANSITIONS between them are owned by CZ-4
-// (server/src/services/timeline/transitions.js) - do not duplicate that table here.
+// Emergency status values. The ALLOWED TRANSITIONS between them live in
+// server/src/services/timeline/transitions.js - do not duplicate that table here.
 
 export const EMERGENCY_STATUS = Object.freeze({
   SEARCHING: 'SEARCHING',

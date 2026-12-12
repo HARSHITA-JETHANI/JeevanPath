@@ -1,4 +1,4 @@
-// Zod schemas for patient emergency requests (CZ-3). Pure: no database access.
+// Zod schemas for patient emergency requests. Pure: no database access.
 // Use with middleware/validate.js, e.g. router.post('/', validate({ body: emergencyCreateSchema }), create).
 //
 // Service-area marker: a pickup that is a valid coordinate but outside Jaipur produces a Zod issue

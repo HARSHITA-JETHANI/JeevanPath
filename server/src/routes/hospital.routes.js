@@ -6,7 +6,7 @@ import { validate } from '../middleware/validate.js';
 import { emergencyIdParamSchema } from '../validators/driver.schemas.js';
 import { capacitySchema, rejectHospitalSchema } from '../validators/hospital.schemas.js';
 
-// Hospital staff routes. CZ-4's /hospital/emergencies/:id/timeline lives in timeline.routes.js.
+// Hospital staff routes. The /hospital/emergencies/:id/timeline lives in timeline.routes.js.
 const router = Router();
 const byId = validate({ params: emergencyIdParamSchema });
 

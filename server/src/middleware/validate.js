@@ -1,4 +1,4 @@
-// Request validation middleware (CZ-3).
+// Request validation middleware.
 //
 //   router.post('/:publicId/cancel', validate({ params: publicIdParamSchema, body: cancelEmergencySchema }), handler)
 //

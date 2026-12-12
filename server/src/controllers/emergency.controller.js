@@ -3,7 +3,7 @@ import { createEmergency, getAmbulanceOptions, getPatientView, toPatientView } f
 import { sendSuccess } from '../utils/respond.js';
 
 // POST /api/emergencies
-// req.body was checked and normalised by validate({ body: emergencyCreateSchema }) (CZ-3): only the allowed
+// req.body was checked and normalised by validate({ body: emergencyCreateSchema }): only the allowed
 // fields remain (status, ambulance etc. are stripped), the phone is in +91 form and the pickup is inside Jaipur.
 export async function create(req, res) {
   const { emergency, trackingToken } = await createEmergency(req.body);

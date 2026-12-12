@@ -79,7 +79,7 @@ export async function getDriverDashboard(driverUser) {
       patientPhone: mission.phone,
       ...(await hospitalPart(mission)),
       eta: publicEta(mission.eta, etaTargetFor(mission.status)),
-      // Leaving for the hospital needs an acknowledged hospital (CZ-4 also enforces this), so hide it until then.
+      // Leaving for the hospital needs an acknowledged hospital (the status rules also enforce this), so hide it until then.
       nextSteps: getAllowedNextStatuses(mission.status, ACTOR_TYPES.DRIVER)
         .filter((status) => DRIVER_PROGRESS_STATUSES.includes(status))
         .filter(

@@ -11,7 +11,7 @@ import { createTestApp } from '../helpers/app.js';
 import { clearTestDb, closeTestDb, connectTestDb } from '../helpers/db.js';
 import { JAIPUR_CENTER, makeAmbulance, makeEmergency } from '../helpers/factories.js';
 
-// Routing uses the straight-line estimate here, so no OSRM mock is needed (CZ-1's own tests cover OSRM).
+// Routing uses the straight-line estimate here, so no OSRM mock is needed (the ambulance matching tests cover OSRM).
 const app = createTestApp();
 const C_SCHEME = { lat: 26.9, lng: 75.81 }; // ~2.6 km from the centre
 const VAISHALI_NAGAR = { lat: 26.9115, lng: 75.7432 }; // ~4.4 km
@@ -101,7 +101,7 @@ describe('POST /api/emergencies', () => {
     expect(await Emergency.countDocuments()).toBe(0);
   });
 
-  it('records a CREATED timeline entry the patient can read (CZ-4)', async () => {
+  it('records a CREATED timeline entry the patient can read', async () => {
     const created = await request(app).post('/api/emergencies').send(validBody());
     const { emergency, trackingToken } = created.body.data;
 
@@ -115,7 +115,7 @@ describe('POST /api/emergencies', () => {
     expect(JSON.stringify(res.body)).not.toMatch(/userId|Asha/);
   });
 
-  it('normalises the phone number before saving (CZ-3 schema)', async () => {
+  it('normalises the phone number before saving (request schema)', async () => {
     const res = await request(app)
       .post('/api/emergencies')
       .send({ ...validBody(), phone: '098123 45678', patientName: '  Asha Demo  ' });

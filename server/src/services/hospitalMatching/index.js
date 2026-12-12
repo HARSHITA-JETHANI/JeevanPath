@@ -1,4 +1,4 @@
-// Public API of the hospital matching module (CZ-2).
+// Public API of the hospital matching module.
 
 export { findAndRankHospitals, HOSPITAL_EMPTY_REASONS } from './hospitalMatchingService.js';
 export { checkHospitalEligibility, HOSPITAL_INELIGIBILITY } from './eligibility.js';

@@ -14,7 +14,7 @@ router.get('/health', getHealth);
 router.use('/meta', metaRoutes);
 router.use('/auth', authRoutes);
 router.use('/emergencies', emergencyRoutes);
-router.use(timelineRoutes); // CZ-4: full paths /emergencies/:publicId/timeline, /driver/..., /hospital/...
+router.use(timelineRoutes); // full paths /emergencies/:publicId/timeline, /driver/..., /hospital/...
 router.use('/driver', driverRoutes);
 router.use('/hospital', hospitalRoutes);
 

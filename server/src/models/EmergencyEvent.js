@@ -1,4 +1,4 @@
-// Append-only status history of an emergency (CZ-4). Written only by services/timeline/timelineService.js.
+// Append-only status history of an emergency. Written only by services/timeline/timelineService.js.
 // Events are never updated: update/replace queries and re-saving an existing event throw.
 
 import mongoose, { Schema } from 'mongoose';

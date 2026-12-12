@@ -1,4 +1,4 @@
-// Public API of the status machine and timeline module (CZ-4).
+// Public API of the status machine and timeline module.
 
 export { ALLOWED_TRANSITIONS, assertTransition, canTransition, getAllowedNextStatuses } from './transitions.js';
 export {

@@ -1,4 +1,4 @@
-// Test data factories (shared contract - CodeZero modules use these, but do not edit them).
+// Test data factories.
 // Every factory saves a document and returns it. `overrides` replace any default field.
 // Locations are given as `at: { lat, lng }` (converted to GeoJSON for you).
 

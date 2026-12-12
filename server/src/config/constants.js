@@ -112,7 +112,7 @@ export const ROUTING_METHOD = Object.freeze({
   MIXED: 'MIXED',
 });
 
-// Field limits shared by the Mongoose schemas and the CZ-3 request validators.
+// Field limits shared by the Mongoose schemas and the request validators.
 export const LIMITS = Object.freeze({
   PATIENT_NAME_MIN: 2,
   PATIENT_NAME_MAX: 80,

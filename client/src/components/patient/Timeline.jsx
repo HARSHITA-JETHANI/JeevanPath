@@ -1,4 +1,4 @@
-// Status history of one request (data from CZ-4's timeline API), oldest first.
+// Status history of one request (data from the timeline API), oldest first.
 const timeFormat = new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 export default function Timeline({ entries }) {

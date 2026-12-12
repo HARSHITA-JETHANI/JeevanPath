@@ -7,7 +7,7 @@ import { requireTrackingAccess } from '../middleware/trackingAccess.js';
 import { validate } from '../middleware/validate.js';
 import { publicIdParamSchema } from '../validators/emergency.schemas.js';
 
-// Timeline routes (CZ-4). Full paths, mounted inside the /api router with router.use(timelineRoutes).
+// Timeline routes. Full paths, mounted inside the /api router with router.use(timelineRoutes).
 const objectIdParamSchema = z.object({
   id: z.string({ error: 'id must be text' }).regex(/^[0-9a-fA-F]{24}$/, { error: 'id must be a 24-character hex id' }),
 });

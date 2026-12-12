@@ -1,4 +1,4 @@
-// Test database helpers (shared contract - CodeZero modules use these, but do not edit them).
+// Test database helpers.
 // Uses the local MongoDB service. Each Vitest worker gets its own database "jeevanpath_test_<VITEST_POOL_ID>",
 // which is dropped when tests connect and again when they finish.
 //

@@ -1,4 +1,4 @@
-// Public API of the ambulance matching module (CZ-1).
+// Public API of the ambulance matching module.
 
 export { findAndRankAmbulances } from './ambulanceMatchingService.js';
 export { isAmbulanceEligible } from './eligibility.js';

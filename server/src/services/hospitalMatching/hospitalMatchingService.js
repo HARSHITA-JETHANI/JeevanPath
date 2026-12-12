@@ -1,4 +1,4 @@
-// Hospital suitability and matching (CZ-2). Read-only.
+// Hospital suitability and matching. Read-only.
 // Per call: ONE $geoNear aggregation (nearest accepting hospitals), ONE routing call for the eligible ones,
 // deterministic ranking (ranking.js), at most `limit` results - never padded.
 

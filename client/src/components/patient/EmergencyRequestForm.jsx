@@ -6,7 +6,7 @@ import ErrorBanner from '../ui/ErrorBanner.jsx';
 import { isInsideServiceArea } from '../../utils/format.js';
 
 // Patient request form. These checks only give quick feedback in the browser;
-// the server validates everything again (CZ-3) and the database rejects invalid data.
+// the server validates everything again and the database rejects invalid data.
 const INITIAL = { category: '', pickup: null, address: '', patientName: '', phoneDigits: '', patientCount: 1, additionalInfo: '' };
 
 function checkForm(form, serviceArea) {

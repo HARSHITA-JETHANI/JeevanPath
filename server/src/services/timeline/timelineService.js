@@ -1,4 +1,4 @@
-// Guarded status changes and the emergency timeline (CZ-4).
+// Guarded status changes and the emergency timeline.
 //
 // transitionEmergency is the single write path for Emergency.status. MongoDB runs as a single server (no
 // transactions), so every change is ONE conditional findOneAndUpdate whose filter includes the status that was read:

@@ -1,4 +1,4 @@
-// Pure, deterministic hospital ranking (CZ-2). No weighted score.
+// Pure, deterministic hospital ranking. No weighted score.
 // Order: compatibility tier desc, etaSeconds asc, distanceMeters asc, name asc, then id asc (full determinism).
 // Tier = how many of the category's preferredSpecialties + preferredFacilities the hospital has.
 

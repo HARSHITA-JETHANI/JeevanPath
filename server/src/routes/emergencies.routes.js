@@ -11,8 +11,8 @@ import {
 } from '../validators/emergency.schemas.js';
 
 // Patient routes. No account: every /:publicId route needs the X-Tracking-Token header.
-// Request checks come from CZ-3 (validate + schemas): 400 VALIDATION_ERROR, or 422 OUT_OF_SERVICE_AREA for a
-// pickup outside Jaipur. CZ-4's /:publicId/timeline lives in timeline.routes.js.
+// Request checks come from validate() and the Zod schemas: 400 VALIDATION_ERROR, or 422 OUT_OF_SERVICE_AREA for a
+// pickup outside Jaipur. The /:publicId/timeline lives in timeline.routes.js.
 const router = Router();
 const patient = [validate({ params: publicIdParamSchema }), requireTrackingAccess];
 

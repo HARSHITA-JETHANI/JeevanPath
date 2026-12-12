@@ -1,6 +1,6 @@
 // Patient-side emergency lifecycle: create a request, show it to the patient, list ambulance options.
-// Ambulance discovery/ranking is delegated to CZ-1 (findAndRankAmbulances). Requests are validated on the routes
-// by CZ-3's validate(); the Mongoose schema stays as a second line of defence.
+// Ambulance discovery/ranking is delegated to findAndRankAmbulances. Requests are validated on the routes
+// by validate(); the Mongoose schema stays as a second line of defence.
 
 import { env } from '../../config/env.js';
 import { ACTOR_TYPES, DISPATCH_OUTCOME, HOSPITAL_ASSIGNMENT_STATUS, VEHICLE_LEVEL_LABELS } from '../../config/constants.js';
@@ -28,7 +28,7 @@ const PATIENT_VISIBLE_ASSIGNMENTS = new Set([
   HOSPITAL_ASSIGNMENT_STATUS.COMPLETED,
 ]);
 
-// The first timeline entry (CZ-4). The request already exists at this point and the patient needs their tracking
+// The first timeline entry. The request already exists at this point and the patient needs their tracking
 // token, so a failed history write is logged instead of failing the whole request.
 async function recordCreated(emergency) {
   try {
@@ -176,7 +176,7 @@ export async function getPatientView(emergencyId) {
 }
 
 /**
- * Ranked ambulance options for the patient's pickup point (via CZ-1).
+ * Ranked ambulance options for the patient's pickup point (via findAndRankAmbulances).
  * -> { options: [...], meta: { routingMethod, emptyReason, searchRadiusKm, generatedAt } }
  */
 export async function getAmbulanceOptions(emergency) {
