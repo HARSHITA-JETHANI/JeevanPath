@@ -15,7 +15,7 @@ React (Vite) client
         │ REST (Axios, /api)        │ Socket.IO (/socket.io)
 Express 5 server
   routes → middleware (auth, validation, rate limits) → controllers → services → Mongoose models
-    ambulanceMatching (CZ-1) · hospitalMatching (CZ-2) · validate + schemas (CZ-3) · timeline (CZ-4)
+    ambulanceMatching · hospitalMatching · validate + schemas · timeline (status rules)
     lifecycle: emergencyService, dispatchService, dispatchTimers, driverService, hospitalService,
                hospitalDashboardService, locationService, trackingToken
     routing: routingService (OSRM + straight-line fallback), geocodingService (Nominatim), geo
@@ -37,7 +37,7 @@ Key decisions:
 - **REST for state, Socket.IO for push** - sockets only announce that something changed (plus live positions);
   screens reload the real data through REST, and also poll as a safety net.
 
-## 2. Status machine (enforced by CZ-4, `services/timeline/transitions.js`)
+## 2. Status machine (enforced by `services/timeline/transitions.js`)
 
 | From | To | Actor |
 |---|---|---|
@@ -61,7 +61,7 @@ Hospital sub-status `hospitalAssignment.status`: AWAITING_ACK, ACKNOWLEDGED, REJ
   `currentRequest.expiresAt = now + DRIVER_RESPONSE_SECONDS`; arm the timer; notify the driver and the patient.
 - **Accept**: one guarded update that also checks `expiresAt > now`, so a late accept gets `409 REQUEST_EXPIRED` even
   if the timer has not fired yet. The ambulance becomes ON_MISSION and the hospital recommendations are generated.
-- **Decline / timeout**: release the ambulance, then ask the next best ambulance (CZ-1, excluding those already
+- **Decline / timeout**: release the ambulance, then ask the next best ambulance (ambulance matching, excluding those already
   asked this round). If none is left → NO_AMBULANCE_AVAILABLE and the patient is told to call 112. Only one driver
   is asked at a time.
 - Countdowns use the server's `expiresAt` and `serverNow`, so a wrong device clock cannot change them.
@@ -78,7 +78,7 @@ Hospital sub-status `hospitalAssignment.status`: AWAITING_ACK, ACKNOWLEDGED, REJ
 
 ## 5. Hospital matching and driver-controlled selection
 
-- Only after ACCEPTED. CZ-2 evaluates the **nearest 10 hospitals accepting emergencies** (plus any that already
+- Only after ACCEPTED. Hospital matching evaluates the **nearest 10 hospitals accepting emergencies** (plus any that already
   rejected this emergency, so it can report that). Hard filters: at least one required specialty, all required
   facilities, `beds[bedType].available >= patientCount`, not already rejected. Sorting: compatibility tier ↓, ETA ↑,
   distance ↑, name ↑, id ↑. No weights. Returns **at most 3**, never padded.
@@ -91,7 +91,7 @@ Hospital sub-status `hospitalAssignment.status`: AWAITING_ACK, ACKNOWLEDGED, REJ
 
 ## 6. Collections
 
-`users`, `ambulances` (2dsphere), `hospitals` (2dsphere), `emergencies`, `emergencyevents` (CZ-4, append-only).
+`users`, `ambulances` (2dsphere), `hospitals` (2dsphere), `emergencies`, `emergencyevents` (append-only timeline).
 Field-level details: [contracts/shared-contracts.md](contracts/shared-contracts.md).
 
 ## 7. REST API
@@ -116,9 +116,3 @@ All under `/api`. Responses are `{ success: true, data }` or `{ success: false, 
 | `emergency:status`, `ambulance:location` | `emergency:<publicId>` |
 | `driver:request`, `driver:request-withdrawn`, `driver:hospital-update`, `driver:mission-cancelled`, `driver:mission-completed` | `driver:<userId>` |
 | `hospital:incoming`, `hospital:update`, `ambulance:location` | `hospital:<hospitalId>` |
-
-## 9. CodeZero modules
-
-Four backend modules were implemented with Frigga CodeZero and reviewed before integration: CZ-1 ambulance matching,
-CZ-2 hospital matching, CZ-3 request validation, CZ-4 status transitions and timeline. See
-[codezero/README.md](codezero/README.md).

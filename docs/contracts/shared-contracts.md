@@ -1,7 +1,7 @@
 # Shared contracts
 
-These files are owned by Claude. CodeZero tasks **read and import** them but must **not edit** them.
-If a CodeZero task needs a change here, it lists the change in its final report and Claude makes it.
+These shared files are used across the server: configuration, constants, models, utilities and the public
+functions of the main service modules.
 
 ## Conventions
 
@@ -11,8 +11,7 @@ If a CodeZero task needs a change here, it lists the change in its final report 
 - Success responses: `{ success: true, data }` (use `sendSuccess(res, data, status)` from `utils/respond.js`).
 - Error responses: `{ success: false, error: { code, message, details? } }`, where `details` is
   `[{ field, message }]` for validation errors.
-- CodeZero services never emit Socket.IO events and never call `res.*` - they return data or throw `ApiError`.
-- Do not add npm dependencies. Everything needed is installed (`zod` is available for CZ-3).
+- Matching, validation and timeline services never emit Socket.IO events and never call `res.*` - they return data or throw `ApiError`.
 
 ## `server/src/config/env.js`
 
@@ -62,7 +61,7 @@ Arrays/other: `VEHICLE_LEVELS = ['BLS', 'ALS', 'MICU']` (ordered, compare by ind
 `EMERGENCY_STATUS` (`SEARCHING`, `AMBULANCE_REQUESTED`, `NO_AMBULANCE_AVAILABLE`, `ACCEPTED`, `EN_ROUTE_TO_PICKUP`,
 `AT_PICKUP`, `PATIENT_ONBOARD`, `EN_ROUTE_TO_HOSPITAL`, `AT_HOSPITAL`, `COMPLETED`, `CANCELLED`),
 `EMERGENCY_STATUS_VALUES`, `EMERGENCY_STATUS_LABELS`, `TERMINAL_STATUSES`.
-The allowed transitions table belongs to CZ-4.
+The allowed transitions table lives in `services/timeline/transitions.js`.
 
 ## `server/src/config/serviceArea.js`
 
@@ -92,9 +91,9 @@ The allowed transitions table belongs to CZ-4.
 - `middleware/trackingAccess.js`: `requireTrackingAccess` for `/:publicId` routes (sets `req.emergency`, `req.actor`).
 - `services/lifecycle/trackingToken.js`: `generateTrackingToken()`, `hashTrackingToken()`, `verifyTrackingToken()`.
 
-## Integrated CodeZero modules
+## Core service modules
 
-- **CZ-2** `services/hospitalMatching/index.js`: `findAndRankHospitals({ origin, category, patientCount = 1,
+- **Hospital matching** `services/hospitalMatching/index.js`: `findAndRankHospitals({ origin, category, patientCount = 1,
   excludeHospitalIds = [], limit = 3, candidatePool = 10 })` -> `{ hospitals, meta }`. Each hospital:
   `{ hospitalId, name, address, phone, location, rank, etaSeconds, etaMinutes, distanceMeters, routingMethod, bedType,
   bedsAvailable, matchedSpecialties, matchedFacilities, reasons }`. `meta: { evaluated, eligible, routingMethod
@@ -103,20 +102,20 @@ The allowed transitions table belongs to CZ-4.
   patientCount, excludeHospitalIds })` -> `{ eligible, reasons, codes }` (used to re-check the driver's choice),
   `rankHospitals(candidates, { category })`. Read-only; errors `400 INVALID_MATCHING_INPUT`, `400 INVALID_CATEGORY`.
 
-- **CZ-1** `services/ambulanceMatching/index.js`: `findAndRankAmbulances({ pickup, category, patientCount,
+- **Ambulance matching** `services/ambulanceMatching/index.js`: `findAndRankAmbulances({ pickup, category, patientCount,
   excludeAmbulanceIds = [], limit = 5 })` -> `{ candidates, meta }` (meta.emptyReason: `NONE_IN_RADIUS`,
   `NONE_MATCH_CAPABILITY`, `NONE_MATCH_CAPACITY`), `isAmbulanceEligible`, `rankAmbulanceCandidates`,
   `getTravelMetrics({ origins, destinations })`, `haversineMeters(a, b)`. Never returns driver data.
-- **CZ-3** `middleware/validate.js`: `validate({ body, params, query })` (Zod schemas). Success: `req.body` is the
+- **Request validation** `middleware/validate.js`: `validate({ body, params, query })` (Zod schemas). Success: `req.body` is the
   parsed body (unknown keys stripped), all parts in `req.validated`. Failure: `400 VALIDATION_ERROR` with
   `details: [{ field, message }]` (`pickup.lat`, `params.publicId`, `body`), or `422 OUT_OF_SERVICE_AREA` when the
   only problem is a pickup outside Jaipur.
   `validators/emergency.schemas.js`: `emergencyCreateSchema` (phone normalised to `+91XXXXXXXXXX`),
   `selectAmbulanceSchema`, `cancelEmergencySchema`, `publicIdParamSchema`, `isServiceAreaIssue`.
-  `validators/auth.schemas.js` (Claude): `loginSchema`.
+  `validators/auth.schemas.js`: `loginSchema`.
   Note: each `validate()` call replaces `req.validated`, so a route that needs params AND body in
   `req.validated` must use ONE call: `validate({ params, body })`.
-- **CZ-4** `services/timeline/index.js`: `ALLOWED_TRANSITIONS` (the only status machine), `canTransition`,
+- **Status rules and timeline** `services/timeline/index.js`: `ALLOWED_TRANSITIONS` (the only status machine), `canTransition`,
   `getAllowedNextStatuses`, `assertTransition`; `transitionEmergency({ emergencyId, to, actor, from, note, guard,
   update, eventData })` -> `{ emergency, event, from }` - the ONLY way to change `Emergency.status`. One conditional
   write; errors: `400 INVALID_TRANSITION_INPUT`, `404 NOT_FOUND`, `409 INVALID_TRANSITION`, `403 ACTOR_NOT_ALLOWED`,

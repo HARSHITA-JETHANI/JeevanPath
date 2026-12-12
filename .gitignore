@@ -22,5 +22,8 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Local backups
+# Temporary files and local backups
+*.tmp
+tmp/
+.cache/
 *.zip

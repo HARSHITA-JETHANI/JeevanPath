@@ -31,7 +31,6 @@ ambulance driver and the hospital on one shared, live view:
 - [Demo accounts](#demo-accounts)
 - [Testing](#testing)
 - [Screenshots and demonstration](#screenshots-and-demonstration)
-- [AI-Assisted Development with Code0](#ai-assisted-development-with-code0)
 - [Limitations and future improvements](#limitations-and-future-improvements)
 - [Author and project information](#author-and-project-information)
 
@@ -208,7 +207,7 @@ JeevanPath/
 ├── docs/
 │   ├── architecture.md
 │   ├── contracts/              shared data contracts
-│   └── codezero/               Code0 task prompts and development records
+│   └── screenshots/            application screenshots
 └── package.json                npm workspaces and root scripts
 ```
 
@@ -387,10 +386,6 @@ npm test
 
 ## Screenshots and demonstration
 
-**Code0 in VS Code** -
-
-![Code0 session in VS Code showing the CZ-2 hospital matching report](docs/screenshots/codezero-cz2-session.png)
-
 **Patient emergency request page** - emergency type, patient details and the pickup point (current location, typed
 address or map):
 
@@ -412,24 +407,6 @@ Application screenshots still to capture and save in `docs/screenshots/`:
 - [ ] Status timeline
 
 _Add the images here once captured, e.g. `![Patient request page](docs/screenshots/patient-request.png)`._
-
----
-
-## AI-Assisted Development with Code0
-
-Code0 (Frigga CodeZero), a VS Code extension, was used to implement **four selected backend modules** together with
-their tests. Each task had a written prompt with a fixed list of files and acceptance criteria
-([docs/codezero](docs/codezero)). Code0's output was not accepted blindly: it was reviewed before being committed in
-its own commit, the full test suite was run, and the module was then integrated into the application by separate
-code and checked again.
-
-| No. | Development activity | How Code0 helped | Independent verification | Outcome |
-|---|---|---|---|---|
-| 1 | **Geospatial ambulance discovery and ranking** (CZ-1): find available, fresh, suitably equipped ambulances near the pickup and rank them by travel time | Implemented `services/ambulanceMatching/` (eligibility, ranking, `$geoNear` search), the OSRM routing service with straight-line fallback, and their tests (commit `a08ea3b`, 11 files) | Code review; full test suite; integrated into the patient ambulance list (commit `2c1e19e`). _To add from my records: date, plan screenshots, my own checks._ | 47 tests in these areas pass; used by the patient ambulance list and automatic reassignment |
-| 2 | **Hospital suitability and matching** (CZ-2): filter hospitals by specialty, facilities and free beds, rank the top three | Implemented `services/hospitalMatching/` (eligibility, ranking, matching service) and its tests (commit `235b9a0`, 7 files) | Code review; full suite passed; run on the seeded Jaipur data for several categories; integrated in commit `0ec64a2`. _To add from my records: date, plan screenshots, my own checks._ | 40 tests pass; powers the driver's hospital recommendations |
-| 3 | **Emergency request validation and error handling** (CZ-3): validate and normalise patient input, reject pickups outside Jaipur | Implemented the `validate()` middleware, the Zod emergency schemas and their tests (commit `a31904e`, 5 files) | Code review; full suite; mounted on the emergency and login routes (commit `b25a363`). _To add from my records: date, plan screenshots, my own checks._ | 67 tests pass; used on every validated route |
-| 4 | **Emergency status history and timeline API** (CZ-4): allowed status changes, guarded status writes and an append-only timeline | Implemented the status table, `transitionEmergency`, the `EmergencyEvent` model, the timeline API and tests (commit `67b9c63`, 9 files) | Code review; full suite; timeline routes mounted and shown to the patient (commit `e9046f4`). _To add from my records: date, plan screenshots, my own checks._ | 71 tests pass; the only path for status changes in the app |
-
 
 ---
 
