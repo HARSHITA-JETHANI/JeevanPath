@@ -1,4 +1,4 @@
-﻿// Zod schema for the address search (Claude-owned; used with CZ-3's validate() middleware).
+// Zod schema for the address search (used with CZ-3's validate() middleware).
 import { z } from 'zod';
 
 export const geocodeQuerySchema = z.object({

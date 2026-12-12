@@ -63,9 +63,8 @@ async function seed() {
       key: h.key,
       name: h.name,
       accepting: h.acceptingEmergencies,
-      'ER avail/total': `${h.beds.emergency.available}/${h.beds.emergency.total}`,
+      'General avail/total': `${h.beds.general.available}/${h.beds.general.total}`,
       'ICU avail/total': `${h.beds.icu.available}/${h.beds.icu.total}`,
-      'NICU avail/total': `${h.beds.nicu.available}/${h.beds.nicu.total}`,
       staffLogin: h.staff.email,
     })),
   );
@@ -81,7 +80,7 @@ async function seed() {
     })),
   );
   console.log('All demo accounts use the password in SEED_DEMO_PASSWORD (server/.env).');
-  console.log('Seeded locations go stale after AMBULANCE_STALE_MINUTES; run "npm run demo:heartbeat" during demos.');
+  console.log('While the API runs, its demo heartbeat keeps seeded ambulance locations fresh (DEMO_HEARTBEAT).');
 }
 
 seed()

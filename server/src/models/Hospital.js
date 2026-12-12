@@ -5,7 +5,7 @@ import { pointSchema } from './shared/pointSchema.js';
 const wholeNumber = { validator: Number.isInteger, message: '{PATH} must be a whole number' };
 
 // One bed category. Rule: 0 <= available <= total.
-// Bed reservations change `available` with atomic conditional updates (capacityService), never with save().
+// Bed reservations change `available` with atomic conditional updates (lifecycle/hospitalService.js), never with save().
 const bedSchema = new Schema(
   {
     total: { type: Number, required: true, min: 0, validate: wholeNumber },

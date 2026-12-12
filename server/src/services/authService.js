@@ -18,10 +18,6 @@ export function sessionCookieOptions() {
   };
 }
 
-export function hashPassword(plainPassword) {
-  return bcrypt.hash(plainPassword, env.BCRYPT_ROUNDS);
-}
-
 // Compared against when the email does not exist, so both cases take about the same time.
 let dummyHashPromise;
 function dummyHash() {

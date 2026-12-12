@@ -10,8 +10,6 @@ import { fromGeoPoint } from '../../utils/geoPoint.js';
 import { haversineMeters } from '../routing/geo.js';
 import { etaTargetFor, publicEta } from './locationService.js';
 
-const RECENT_LIMIT = 5;
-
 function hospitalSummary(hospital) {
   return {
     id: String(hospital._id),
@@ -73,19 +71,13 @@ export async function getHospitalDashboard(staffUser) {
   if (!hospital) throw new ApiError(404, 'NOT_FOUND', 'No hospital is linked to this account');
 
   const mine = { 'hospitalAssignment.hospital': hospital._id };
-  const [open, recent] = await Promise.all([
-    Emergency.find({
-      ...mine,
-      'hospitalAssignment.status': { $in: [H.AWAITING_ACK, H.ACKNOWLEDGED] },
-      status: { $nin: [...TERMINAL_STATUSES] },
-    })
-      .sort({ 'hospitalAssignment.requestedAt': 1 })
-      .lean(),
-    Emergency.find({ ...mine, status: { $in: [...TERMINAL_STATUSES] } })
-      .sort({ updatedAt: -1 })
-      .limit(RECENT_LIMIT)
-      .lean(),
-  ]);
+  const open = await Emergency.find({
+    ...mine,
+    'hospitalAssignment.status': { $in: [H.AWAITING_ACK, H.ACKNOWLEDGED] },
+    status: { $nin: [...TERMINAL_STATUSES] },
+  })
+    .sort({ 'hospitalAssignment.requestedAt': 1 })
+    .lean();
 
   const views = await Promise.all(open.map((e) => caseView(e, hospital)));
   return {
@@ -93,13 +85,5 @@ export async function getHospitalDashboard(staffUser) {
     hospital: hospitalSummary(hospital),
     incoming: views.filter((v) => v.assignmentStatus === H.AWAITING_ACK),
     active: views.filter((v) => v.assignmentStatus === H.ACKNOWLEDGED),
-    recent: recent.map((e) => ({
-      publicId: e.publicId,
-      status: e.status,
-      statusLabel: EMERGENCY_STATUS_LABELS[e.status] ?? e.status,
-      categoryLabel: getCategoryRequirements(e.category)?.label ?? e.category,
-      patientCount: e.patientCount,
-      updatedAt: e.updatedAt,
-    })),
   };
 }

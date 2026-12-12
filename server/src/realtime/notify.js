@@ -19,7 +19,7 @@ function emit(room, event, payload) {
   io.to(room).emit(event, { ...payload, at: new Date().toISOString() });
 }
 
-/** Status/dispatch change visible to the patient (and, later, the hospital tracking the emergency). */
+/** Status/dispatch change visible to the patient. */
 export const notifyEmergency = (publicId, event, payload = {}) => emit(rooms.emergency(publicId), event, { publicId, ...payload });
 
 export const notifyDriver = (userId, event, payload = {}) => emit(rooms.driver(String(userId)), event, payload);

@@ -19,7 +19,7 @@ export const loginLimiter = limiter({
   message: 'Too many login attempts. Please try again in 15 minutes.',
 });
 
-// Used from Stage 2 on POST /api/emergencies.
+// POST /api/emergencies
 export const emergencyCreateLimiter = limiter({
   windowMinutes: 10,
   limit: 5,

@@ -1,4 +1,4 @@
-// Dispatch (Claude-owned): the patient's ambulance choice, the driver's 2-minute answer window, automatic
+// Dispatch: the patient's ambulance choice, the driver's 2-minute answer window, automatic
 // sequential reassignment, cancellation and the driver's mission progress.
 //
 // Building blocks from CodeZero: CZ-1 findAndRankAmbulances (who to ask next) and CZ-4 transitionEmergency (the
@@ -46,8 +46,7 @@ const MAX_DISPATCH_PASSES = 3;
 const CONFLICT_CODES = new Set(['STATUS_CONFLICT', 'GUARD_FAILED', 'INVALID_TRANSITION']);
 const isConflict = (err) => err instanceof ApiError && CONFLICT_CODES.has(err.code);
 
-// ---------------------------------------------------------------------------------------------------------------
-// helpers
+// --- helpers
 
 function logError(context, err) {
   if (!env.isTest) console.error(`[dispatch] ${context}:`, err);
@@ -105,8 +104,7 @@ function armExpiry(emergency) {
   });
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// asking one driver
+// --- asking one driver
 
 /**
  * Reserves the ambulance and moves the emergency SEARCHING -> AMBULANCE_REQUESTED with a stored deadline.
@@ -228,8 +226,7 @@ export function dispatchNextSafely(emergencyId) {
   });
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// the driver's answer
+// --- the driver's answer
 
 async function findMyPendingRequest(emergencyId, driverUser) {
   const emergency = await Emergency.findOne({ _id: emergencyId, 'currentRequest.driver': driverUser._id }).lean();
@@ -369,8 +366,7 @@ export async function expireRequest(emergencyId, attemptId) {
   return true;
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// patient actions
+// --- patient actions
 
 /** NO_AMBULANCE_AVAILABLE -> SEARCHING with a new round, so previously asked ambulances may be offered again. */
 export async function searchAgain(emergencyId, actor) {
@@ -428,8 +424,7 @@ export async function cancelEmergency(emergencyId, actor, reason = '') {
   return emergency;
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// driver: availability and mission progress
+// --- driver: availability and mission progress
 
 export async function setAvailability(driverUser, available) {
   const ambulance = await Ambulance.findOne({ driver: driverUser._id });
@@ -471,8 +466,7 @@ export async function updateMissionStatus(emergencyId, driverUser, to) {
   return emergency;
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// startup recovery
+// --- startup recovery
 
 /**
  * Rebuilds dispatch state after a restart: expires overdue requests (which also asks the next ambulance),

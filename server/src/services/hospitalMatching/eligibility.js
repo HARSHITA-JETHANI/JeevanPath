@@ -14,9 +14,9 @@ export const HOSPITAL_INELIGIBILITY = Object.freeze({
 
 const C = HOSPITAL_INELIGIBILITY;
 
-/** "icu" -> "ICU", "nicu" -> "NICU", "emergency" / "general" unchanged. */
+/** "icu" -> "ICU"; "general" unchanged. */
 export function bedTypeLabel(bedType) {
-  return bedType === 'icu' || bedType === 'nicu' ? bedType.toUpperCase() : bedType;
+  return bedType === 'icu' ? 'ICU' : bedType;
 }
 
 /** Returns the category requirements or throws 400 INVALID_CATEGORY. */

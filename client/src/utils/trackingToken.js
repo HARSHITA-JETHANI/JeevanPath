@@ -24,5 +24,3 @@ export function readTrackingToken(publicId, hash = window.location.hash) {
     return null;
   }
 }
-
-export const trackingUrl = (publicId, token) => `${window.location.origin}/track/${publicId}#t=${token}`;

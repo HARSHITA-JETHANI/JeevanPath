@@ -9,7 +9,7 @@ import { createTestApp, loginAs } from '../helpers/app.js';
 import { clearTestDb, closeTestDb, connectTestDb } from '../helpers/db.js';
 import { JAIPUR_CENTER, makeAmbulance, makeHospital, makeHospitalStaff } from '../helpers/factories.js';
 
-// Stage 5: hospital recommendations, the driver's choice, acknowledge/reject with bed reservation, handover.
+// Hospital step: hospital recommendations, the driver's choice, acknowledge/reject with bed reservation, handover.
 // Straight-line routing keeps it offline and predictable.
 const app = createTestApp();
 const AMBULANCE_AT = { lat: 26.9, lng: 75.81 };
@@ -143,7 +143,7 @@ describe('full hospital flow', () => {
 
     const done = await staff.post(`/api/hospital/emergencies/${m.id}/complete`).send({});
     expect(done.status).toBe(200);
-    expect(done.body.data.recent[0]).toMatchObject({ publicId: m.publicId, status: S.COMPLETED });
+    expect(done.body.data.active).toHaveLength(0);
     const final = await load(m.id);
     expect(final.status).toBe(S.COMPLETED);
     expect(final.hospitalAssignment.status).toBe(H.COMPLETED);

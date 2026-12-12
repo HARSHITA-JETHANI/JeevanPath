@@ -1,4 +1,4 @@
-// Patient-side emergency lifecycle (Claude-owned): create a request, show it to the patient, list ambulance options.
+// Patient-side emergency lifecycle: create a request, show it to the patient, list ambulance options.
 // Ambulance discovery/ranking is delegated to CZ-1 (findAndRankAmbulances). Requests are validated on the routes
 // by CZ-3's validate(); the Mongoose schema stays as a second line of defence.
 
@@ -72,7 +72,7 @@ export async function createEmergency(input) {
       await recordCreated(emergency);
       return { emergency, trackingToken };
     } catch (err) {
-      // 31^6 ≈ 887 million IDs, so a clash is rare; retry a few times with a fresh ID.
+      // 31^6 = about 887 million IDs, so a clash is rare; retry a few times with a fresh ID.
       if (!isDuplicatePublicId(err) || attempt >= PUBLIC_ID_ATTEMPTS) throw err;
     }
   }

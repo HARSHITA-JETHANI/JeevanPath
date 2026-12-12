@@ -1,4 +1,4 @@
-// Live ambulance location (Claude-owned). The driver's phone sends its position (real GPS, or SIMULATED in the
+// Live ambulance location. The driver's phone sends its position (real GPS, or SIMULATED in the
 // demo - always labelled). Every 5-10 s on a mission, every 60 s while available (the client decides the pace;
 // the server ignores updates that come faster than LOCATION_MIN_INTERVAL_SECONDS).
 //

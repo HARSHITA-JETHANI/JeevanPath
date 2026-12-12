@@ -1,4 +1,4 @@
-// Zod schemas for the hospital step (Claude-owned; used with CZ-3's validate() middleware).
+// Zod schemas for the hospital step (used with CZ-3's validate() middleware).
 import { z } from 'zod';
 import { BED_TYPES, LIMITS } from '../config/constants.js';
 

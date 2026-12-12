@@ -94,7 +94,7 @@ export const emergencyCreateSchema = z.object(
   { error: 'Request body must be a JSON object' },
 );
 
-/** Body of POST /api/emergencies/:publicId/select-ambulance (Stage 4). */
+/** Body of POST /api/emergencies/:publicId/select-ambulance. */
 export const selectAmbulanceSchema = z.object(
   {
     ambulanceId: z.string({ error: 'ambulanceId must be text' }).regex(OBJECT_ID_HEX, { error: 'ambulanceId must be a 24-character hex id' }),

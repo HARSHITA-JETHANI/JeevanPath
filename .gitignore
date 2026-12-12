@@ -1,6 +1,26 @@
-# Local-only Git repository (never pushed). Keeps dependencies, builds and secrets (.env) out of commits.
+# Dependencies
 node_modules/
+
+# Build output and test coverage
 dist/
 coverage/
+
+# Environment files (secrets). Only the .env.example templates are committed.
 .env
+.env.*
+!.env.example
+
+# Logs
 *.log
+npm-debug.log*
+
+# Editor, OS and local tool settings
+.vscode/
+.idea/
+.claude/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local backups
+*.zip

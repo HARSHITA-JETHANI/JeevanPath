@@ -8,10 +8,10 @@ export const declineRequest = (id) => request({ method: 'post', url: `/driver/em
 export const updateMissionStatus = (id, status) =>
   request({ method: 'post', url: `/driver/emergencies/${id}/status`, data: { status } });
 
-// Hospital step (Stage 5)
+// Hospital step
 export const fetchHospitalOptions = (id) => request({ method: 'get', url: `/driver/emergencies/${id}/hospital-options` });
 export const chooseHospital = (id, hospitalId) => request({ method: 'post', url: `/driver/emergencies/${id}/hospital`, data: { hospitalId } });
 export const withdrawHospital = (id) => request({ method: 'post', url: `/driver/emergencies/${id}/hospital/withdraw`, data: {} });
 
-// Live location (Stage 6): { lat, lng, source: 'GPS' | 'SIMULATED' } -> { accepted, location, eta }
+// Live location: { lat, lng, source: 'GPS' | 'SIMULATED' } -> { accepted, location, eta }
 export const sendLocation = (data) => request({ method: 'post', url: '/driver/location', data });

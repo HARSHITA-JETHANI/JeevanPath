@@ -8,7 +8,7 @@ import { createTestApp, loginAs } from '../helpers/app.js';
 import { clearTestDb, closeTestDb, connectTestDb } from '../helpers/db.js';
 import { JAIPUR_CENTER, makeAmbulance, makeHospital, makeHospitalStaff } from '../helpers/factories.js';
 
-// Stage 6: live ambulance location and live ETA. Straight-line routing keeps it offline.
+// Live ambulance location and live ETA. Straight-line routing keeps it offline.
 const app = createTestApp();
 const START = { lat: 26.88, lng: 75.82 }; // ~4.7 km from the pickup
 const CLOSER = { lat: 26.9, lng: 75.8 };

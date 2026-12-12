@@ -1,4 +1,4 @@
-# Shared contracts (Stage 1)
+# Shared contracts
 
 These files are owned by Claude. CodeZero tasks **read and import** them but must **not edit** them.
 If a CodeZero task needs a change here, it lists the change in its final report and Claude makes it.
@@ -36,7 +36,7 @@ If a CodeZero task needs a change here, it lists the change in its final report 
 
 Object enums (key = value): `ROLES`, `ACTOR_TYPES` (`PATIENT`, `DRIVER`, `HOSPITAL_STAFF`, `SYSTEM`),
 `AMBULANCE_STATUS` (`OFFLINE`, `AVAILABLE`, `REQUESTED`, `ON_MISSION`, `MAINTENANCE`), `EQUIPMENT`, `SPECIALTIES`,
-`FACILITIES`, `BED_TYPES` (`emergency`, `general`, `icu`, `nicu` - the keys of `hospital.beds`), `LOCATION_SOURCE`,
+`FACILITIES`, `BED_TYPES` (`general`, `icu` - the keys of `hospital.beds`), `LOCATION_SOURCE`,
 `PICKUP_SOURCE` (`GPS`, `MANUAL`), `HOSPITAL_ASSIGNMENT_STATUS`, `DISPATCH_OUTCOME`, `ETA_TARGET`,
 `ROUTING_METHOD` (`OSRM`, `STRAIGHT_LINE_ESTIMATE`, `MIXED`).
 
@@ -75,7 +75,7 @@ The allowed transitions table belongs to CZ-4.
   (ref User, unique), `status`, `location` (GeoJSON Point, **2dsphere**), `lastLocationAt`, `locationSource`,
   `currentEmergency`.
 - **Hospital**: `name`, `address`, `phone`, `location` (Point, **2dsphere**), `acceptingEmergencies`, `specialties[]`,
-  `facilities[]`, `beds.{emergency,general,icu,nicu}.{total,available}`, `capacityUpdatedAt`.
+  `facilities[]`, `beds.{general,icu}.{total,available}`, `capacityUpdatedAt`.
 - **Emergency**: `publicId`, `trackingTokenHash` (select:false), `patientName`, `phone`,
   `pickup.{location,address,source}`, `category`, `patientCount`, `additionalInfo`, `status`, `dispatchRound`,
   `currentRequest`, `dispatchAttempts[]`, `ambulance`, `driver`, `eta`, `hospitalRecommendations`,

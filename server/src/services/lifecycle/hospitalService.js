@@ -1,4 +1,4 @@
-// Hospital step of a mission (Claude-owned): recommendations, the driver's choice, the hospital's answer and beds.
+// Hospital step of a mission: recommendations, the driver's choice, the hospital's answer and beds.
 //
 // Building blocks from CodeZero: CZ-2 findAndRankHospitals / checkHospitalEligibility (which hospitals fit) and
 // CZ-4 transitionEmergency / recordEmergencyEvent (status changes and history).
@@ -53,8 +53,7 @@ function announce(emergency) {
 const bedTypeFor = (category) => getCategoryRequirements(category)?.hospital?.bedType ?? BED_TYPES.GENERAL;
 const bedPath = (bedType) => `beds.${bedType}.available`;
 
-// ---------------------------------------------------------------------------------------------------------------
-// recommendations (CZ-2)
+// --- recommendations (CZ-2)
 
 /** Ranks hospitals from the ambulance's current position (pickup point if unknown) and stores the list. */
 export async function generateRecommendations(emergency) {
@@ -111,8 +110,7 @@ export async function getHospitalOptions(emergencyId, driverUser) {
   return { hospitals, meta };
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// driver: choose / withdraw
+// --- driver: choose / withdraw
 
 /** Driver sends the patient to one hospital from the latest stored list. The hospital is re-checked live. */
 export async function selectHospital(emergencyId, driverUser, hospitalId) {
@@ -198,8 +196,7 @@ export async function withdrawHospital(emergencyId, driverUser) {
   return updated;
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// beds
+// --- beds
 
 /** ONE conditional write: takes `count` beds only if at least that many are free. Returns true on success. */
 async function reserveBeds(hospitalId, bedType, count) {
@@ -259,8 +256,7 @@ export async function onEmergencyCancelled(emergency, actor) {
   }
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// hospital staff: acknowledge / reject / complete
+// --- hospital staff: acknowledge / reject / complete
 
 async function findForMyHospital(emergencyId, staffUser) {
   const emergency = await Emergency.findOne({ _id: emergencyId, 'hospitalAssignment.hospital': staffUser.hospital }).lean();
@@ -368,11 +364,10 @@ export async function completeHandover(emergencyId, staffUser) {
   return updated;
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// hospital staff: beds and intake switch
+// --- hospital staff: beds and intake switch
 
 /**
- * Staff report what is free right now. `beds` = { icu: 3, emergency: 5, ... } (free beds per type, 0..total).
+ * Staff report what is free right now. `beds` = { general: 5, icu: 3 } (free beds per type, 0..total).
  * An absolute value is the truth reported by the hospital, so it simply replaces the current count.
  */
 export async function updateCapacity(staffUser, { beds = {}, acceptingEmergencies } = {}) {

@@ -7,8 +7,7 @@ import hospitalRoutes from './hospital.routes.js';
 import metaRoutes from './meta.routes.js';
 import timelineRoutes from './timeline.routes.js';
 
-// All routes are mounted under /api in app.js. Only Claude edits this file;
-// CodeZero modules' routers (e.g. CZ-4 timeline.routes.js) are mounted here during integration.
+// All routes are mounted under /api in app.js.
 const router = Router();
 
 router.get('/health', getHealth);

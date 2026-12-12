@@ -1,4 +1,4 @@
-// Address search for the patient form (Claude-owned): turns a typed Jaipur address or landmark into map points,
+// Address search for the patient form: turns a typed Jaipur address or landmark into map points,
 // using OpenStreetMap's public Nominatim service.
 //
 // Nominatim's usage policy: at most 1 request per second, an identifying User-Agent, and caching. So every call
@@ -71,9 +71,4 @@ export async function searchJaipurAddress(query) {
   if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value);
   cache.set(key, results);
   return results;
-}
-
-/** For tests. */
-export function clearGeocodingCache() {
-  cache.clear();
 }
