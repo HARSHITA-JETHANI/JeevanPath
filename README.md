@@ -395,15 +395,35 @@ address or map):
 
 ![Ambulance selection list ranked by travel time](docs/screenshots/ambulance-selection.webp)
 
+**Driver and hospital login** - staff only; patients do not need an account:
+
+![Driver and hospital login page](docs/screenshots/staff-login.png)
+
+**Driver dashboard: incoming request** - the driver has two minutes to accept or decline; patient details are hidden
+until they accept:
+
+![Driver dashboard with an incoming request and the answer countdown](docs/screenshots/driver-incoming-request.png)
+
+**Driver dashboard: current mission** - after accepting, the driver sees the patient's contact and marks each step:
+
+![Driver dashboard showing the current mission](docs/screenshots/driver-mission.png)
+
+**Hospital dashboard: incoming patient** - free General and ICU beds, and a request waiting for the hospital to
+accept and reserve a bed:
+
+![Hospital dashboard with an incoming patient](docs/screenshots/hospital-incoming.webp)
+
 Application screenshots still to capture and save in `docs/screenshots/`:
 
 - [x] Patient emergency request page (`/`)
 - [x] Ambulance selection list (`/track/<id>` while searching)
 - [ ] Patient live tracking page with the moving ambulance and ETA
-- [ ] Driver dashboard: incoming request with the two-minute countdown
-- [ ] Driver dashboard: mission with hospital recommendations
-- [ ] Hospital dashboard: incoming patient and accepted patient on the way
-- [ ] Hospital dashboard: General / ICU bed management
+- [x] Driver dashboard: incoming request with the two-minute countdown
+- [x] Driver dashboard: current mission
+- [ ] Driver dashboard: hospital recommendations
+- [x] Hospital dashboard: incoming patient
+- [ ] Hospital dashboard: accepted patient on the way
+- [x] Hospital dashboard: General / ICU bed management
 - [ ] Status timeline
 
 _Add the images here once captured, e.g. `![Patient request page](docs/screenshots/patient-request.png)`._
