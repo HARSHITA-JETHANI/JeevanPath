@@ -14,6 +14,7 @@
     "test": "npm test -w server",
     "seed": "npm run seed -w server",
     "demo:heartbeat": "npm run demo:heartbeat -w server",
+    "demo:refresh": "npm run demo:refresh -w server",
     "user:create": "npm run user:create -w server --",
     "build": "npm run build -w client"
   },

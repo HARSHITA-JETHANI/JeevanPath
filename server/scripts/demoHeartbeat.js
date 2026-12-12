@@ -6,7 +6,7 @@
 // ambulances reporting real GPS, and it skips the two intentionally stale demo ambulances.
 //
 // Usage: npm run demo:heartbeat            (keeps running; Ctrl+C to stop)
-//        npm run demo:heartbeat -- --once  (refresh once and exit)
+//        npm run demo:refresh              (refresh once and exit)
 
 import { env } from '../src/config/env.js';
 import { connectDb, disconnectDb } from '../src/config/db.js';
