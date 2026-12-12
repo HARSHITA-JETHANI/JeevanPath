@@ -1,0 +1,6 @@
+# Local-only Git repository (never pushed). Keeps dependencies, builds and secrets (.env) out of commits.
+node_modules/
+dist/
+coverage/
+.env
+*.log

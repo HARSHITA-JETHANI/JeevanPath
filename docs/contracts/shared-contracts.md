@@ -1,0 +1,110 @@
+# Shared contracts (Stage 1)
+
+These files are owned by Claude. CodeZero tasks **read and import** them but must **not edit** them.
+If a CodeZero task needs a change here, it lists the change in its final report and Claude makes it.
+
+## Conventions
+
+- Server: Node 20+, ES modules (`import`/`export`), Express 5, Mongoose 9, Vitest.
+- Coordinates in code are always `{ lat, lng }`. Only GeoJSON stores `[lng, lat]` (use `utils/geoPoint.js`).
+- Expected failures throw `ApiError`; the global error handler formats every error response.
+- Success responses: `{ success: true, data }` (use `sendSuccess(res, data, status)` from `utils/respond.js`).
+- Error responses: `{ success: false, error: { code, message, details? } }`, where `details` is
+  `[{ field, message }]` for validation errors.
+- CodeZero services never emit Socket.IO events and never call `res.*` - they return data or throw `ApiError`.
+- Do not add npm dependencies. Everything needed is installed (`zod` is available for CZ-3).
+
+## `server/src/config/env.js`
+
+`import { env } from '../config/env.js'` - a plain, mutable object (tests may change a value and restore it).
+
+| Key | Default | Meaning |
+|---|---|---|
+| `OSRM_BASE_URL` | `https://router.project-osrm.org` | OSRM server, no trailing slash |
+| `OSRM_TIMEOUT_MS` | 4000 | abort OSRM requests after this |
+| `ROUTING_MODE` | `osrm` | `osrm` or `straight_line` (skip OSRM) |
+| `FALLBACK_SPEED_KMH` | 30 | straight-line estimate speed |
+| `ROAD_FACTOR` | 1.3 | straight-line distance multiplier |
+| `AMBULANCE_SEARCH_RADIUS_KM` | 25 | `$geoNear` max distance |
+| `AMBULANCE_SHORTLIST_SIZE` | 15 | max candidates sent to OSRM |
+| `AMBULANCE_STALE_MINUTES` | 10 | older `lastLocationAt` = excluded |
+| `HOSPITAL_RECOMMENDATION_LIMIT` | 3 | top-N hospitals shown to the driver |
+| `DRIVER_RESPONSE_SECONDS` | 120 | driver accept/decline deadline |
+| `ETA_REFRESH_SECONDS` | 60 | live ETA recalculation interval |
+
+## `server/src/config/constants.js`
+
+Object enums (key = value): `ROLES`, `ACTOR_TYPES` (`PATIENT`, `DRIVER`, `HOSPITAL_STAFF`, `SYSTEM`),
+`AMBULANCE_STATUS` (`OFFLINE`, `AVAILABLE`, `REQUESTED`, `ON_MISSION`, `MAINTENANCE`), `EQUIPMENT`, `SPECIALTIES`,
+`FACILITIES`, `BED_TYPES` (`emergency`, `general`, `icu`, `nicu` - the keys of `hospital.beds`), `LOCATION_SOURCE`,
+`PICKUP_SOURCE` (`GPS`, `MANUAL`), `HOSPITAL_ASSIGNMENT_STATUS`, `DISPATCH_OUTCOME`, `ETA_TARGET`,
+`ROUTING_METHOD` (`OSRM`, `STRAIGHT_LINE_ESTIMATE`, `MIXED`).
+
+Arrays/other: `VEHICLE_LEVELS = ['BLS', 'ALS', 'MICU']` (ordered, compare by index), `VEHICLE_LEVEL_LABELS`,
+`LIMITS` (`PATIENT_NAME_MIN/MAX` 2/80, `PATIENT_COUNT_MIN/MAX` 1/10, `ADDITIONAL_INFO_MAX` 500, `ADDRESS_MAX` 200,
+`NOTE_MAX` 300), `PHONE_E164_INDIA = /^\+91[6-9]\d{9}$/`.
+
+## `server/src/config/emergencyCategories.js`
+
+- `CATEGORY_KEYS`: `CARDIAC, STROKE, TRAUMA, BREATHING, PREGNANCY, CHILD, NEWBORN, BURNS, OTHER`
+- `isValidCategory(key) -> boolean`
+- `getCategoryRequirements(key)` -> `null` for unknown keys, otherwise (deep-frozen):
+  ```js
+  { key, label, description,
+    ambulance: { minLevel, requiredEquipment: [] },
+    hospital: { requiredSpecialtiesAnyOf: [], requiredFacilities: [], preferredSpecialties: [],
+                preferredFacilities: [], bedType } }
+  ```
+- `listCategoriesForClient() -> [{ key, label, description }]`
+
+## `server/src/config/emergencyStatus.js`
+
+`EMERGENCY_STATUS` (`SEARCHING`, `AMBULANCE_REQUESTED`, `NO_AMBULANCE_AVAILABLE`, `ACCEPTED`, `EN_ROUTE_TO_PICKUP`,
+`AT_PICKUP`, `PATIENT_ONBOARD`, `EN_ROUTE_TO_HOSPITAL`, `AT_HOSPITAL`, `COMPLETED`, `CANCELLED`),
+`EMERGENCY_STATUS_VALUES`, `EMERGENCY_STATUS_LABELS`, `TERMINAL_STATUSES`.
+The allowed transitions table belongs to CZ-4.
+
+## `server/src/config/serviceArea.js`
+
+`SERVICE_AREA` (Jaipur: centre 26.9124, 75.7873; bounds lat 26.70-27.10, lng 75.60-76.00),
+`isValidLatLng({ lat, lng })`, `isWithinServiceArea({ lat, lng })`.
+
+## Models (`server/src/models/index.js` exports `User`, `Ambulance`, `Hospital`, `Emergency`)
+
+- **Ambulance**: `registrationNumber`, `vehicleLevel`, `equipment[]`, `patientCapacity`, `operatorName`, `driver`
+  (ref User, unique), `status`, `location` (GeoJSON Point, **2dsphere**), `lastLocationAt`, `locationSource`,
+  `currentEmergency`.
+- **Hospital**: `name`, `address`, `phone`, `location` (Point, **2dsphere**), `acceptingEmergencies`, `specialties[]`,
+  `facilities[]`, `beds.{emergency,general,icu,nicu}.{total,available}`, `capacityUpdatedAt`.
+- **Emergency**: `publicId`, `trackingTokenHash` (select:false), `patientName`, `phone`,
+  `pickup.{location,address,source}`, `category`, `patientCount`, `additionalInfo`, `status`, `dispatchRound`,
+  `currentRequest`, `dispatchAttempts[]`, `ambulance`, `driver`, `eta`, `hospitalRecommendations`,
+  `hospitalAssignment`, `rejectedHospitals[]`, `cancelReason`, `completedAt`.
+- **User**: `name`, `email`, `passwordHash` (select:false), `phone`, `role`, `hospital` (staff only), `isActive`.
+  A driver's ambulance is `Ambulance.findOne({ driver: user._id })`.
+
+## Utilities and middleware
+
+- `utils/ApiError.js`: `new ApiError(statusCode, code, message, details?)` (named and default export).
+- `utils/geoPoint.js`: `toGeoPoint({ lat, lng })`, `fromGeoPoint(point)`.
+- `utils/publicId.js`: `generatePublicId()`, `PUBLIC_ID_PATTERN`.
+- `middleware/auth.js`: `requireAuth` (sets `req.user`, `req.actor`), `requireRole(...roles)`.
+- `middleware/trackingAccess.js`: `requireTrackingAccess` for `/:publicId` routes (sets `req.emergency`, `req.actor`).
+- `services/lifecycle/trackingToken.js`: `generateTrackingToken()`, `hashTrackingToken()`, `verifyTrackingToken()`.
+
+## Test helpers (`server/tests/helpers/`)
+
+Tests use the **local MongoDB service** (no download). Each Vitest worker uses database `jeevanpath_test_<n>`.
+
+- `db.js`: `connectTestDb()` (connects, drops leftovers, builds all indexes incl. 2dsphere), `clearTestDb()`,
+  `closeTestDb()`. Usage: `beforeAll(connectTestDb); afterEach(clearTestDb); afterAll(closeTestDb);`
+- `factories.js` (all async, return saved documents):
+  - `makeUser(overrides)` - default DRIVER; `makeHospitalStaff(hospital, overrides)`
+  - `makeAmbulance({ at: { lat, lng }, minutesSinceUpdate, driver, status, vehicleLevel, equipment, patientCapacity, ... })`
+    - default: AVAILABLE ALS, fresh location at Jaipur centre, own new driver
+  - `makeHospital({ at, beds: { icu: { total, available } }, specialties, facilities, acceptingEmergencies, ... })`
+  - `makeEmergency({ at, category, patientCount, status, ... })` -> `{ emergency, trackingToken }`
+  - `JAIPUR_CENTER`, `TEST_PASSWORD`
+- `app.js`: `createTestApp()`, `loginAs(user, password?, app?)` -> logged-in Supertest agent.
+- Mock OSRM in tests with `vi.stubGlobal('fetch', vi.fn(...))` and `vi.unstubAllGlobals()` in `afterEach`.
+  Tests must never call the real OSRM server.

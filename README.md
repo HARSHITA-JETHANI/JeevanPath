@@ -1,0 +1,88 @@
+# JeevanPath - Emergency Ambulance Coordination (Jaipur demo)
+
+JeevanPath helps a patient in **Jaipur** find a nearby available ambulance, lets the driver accept within two minutes
+(otherwise the next ambulance is contacted automatically), and helps the driver choose a suitable hospital with a
+free bed from the top three recommendations.
+
+> Student MERN project with **fictional** demo data. It is **not** connected to India's 108/112 emergency services.
+> In a real emergency, call **112**.
+
+**Status:** Stage 1 (foundation) complete. See [docs/architecture.md](docs/architecture.md).
+
+## Tech stack
+
+React 19 + Vite + Tailwind CSS 4 + React Router + Axios + Leaflet/OpenStreetMap · Node.js + Express 5 +
+Mongoose 9 + Socket.IO · MongoDB (2dsphere) · OSRM (road ETA) · JWT in httpOnly cookies + bcrypt · Vitest + Supertest.
+
+## Prerequisites
+
+- Node.js 20.11 or newer (developed on 22.17)
+- MongoDB Community Server running locally on `127.0.0.1:27017` (Windows service "MongoDB")
+
+## Setup (first time)
+
+```powershell
+cd E:\Harshi\JeevanPath
+npm install
+Copy-Item server\.env.example server\.env
+```
+
+Edit `server/.env` and set `JWT_SECRET` to a long random value. Generate one with:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
+
+Load the Jaipur demo data (this resets the `jeevanpath` database):
+
+```powershell
+npm run seed
+```
+
+## Run
+
+```powershell
+npm run dev
+```
+
+- Client: http://localhost:5173 (Vite proxies `/api` and `/socket.io` to the server)
+- API: http://localhost:5000/api/health
+
+During demos, keep seeded ambulances searchable (simulated heartbeat) in a second terminal:
+
+```powershell
+npm run demo:heartbeat
+```
+
+## Demo accounts
+
+All accounts are fictional and share the password from `SEED_DEMO_PASSWORD` in `server/.env`.
+
+- Drivers: `driver01@jeevanpath.test` … `driver14@jeevanpath.test` (ambulances `RJ14-JP-0001` … `0014`)
+- Hospital staff: `staff.hawaheart@jeevanpath.test`, `staff.pinkcitytrauma@jeevanpath.test`, `staff.vaishalimc@jeevanpath.test`,
+  `staff.mansarovarneuro@jeevanpath.test`, `staff.jagatpuraburns@jeevanpath.test`, `staff.vidhyadharkc@jeevanpath.test`,
+  `staff.rajaparkgeneral@jeevanpath.test`
+
+## Tests
+
+```powershell
+npm test
+```
+
+Tests use the local MongoDB service with throwaway databases named `jeevanpath_test_<n>`.
+
+## Project layout
+
+```
+server/   Express API, Mongoose models, services, seed + demo scripts, tests
+client/   React app (Vite, Tailwind, Leaflet)
+docs/     architecture, shared contracts, CodeZero development record
+```
+
+## Simulated or limited parts (honest list)
+
+- **Routing**: the public OSRM demo server is fair-use only. If it fails, ETAs fall back to a straight-line estimate
+  and are labelled as such.
+- **GPS**: real browser geolocation when available; a clearly labelled simulated mode replays the route for demos.
+- **Demo heartbeat**: refreshes seeded ambulance timestamps so they stay searchable while their drivers are not logged in.
+- **Data**: all hospitals, ambulances, drivers and staff are fictional.

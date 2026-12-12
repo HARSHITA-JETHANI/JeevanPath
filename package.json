@@ -1,0 +1,26 @@
+{
+  "name": "jeevanpath",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JeevanPath - emergency ambulance coordination platform (student MERN project, Jaipur demo data)",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "test": "npm test -w server",
+    "seed": "npm run seed -w server",
+    "demo:heartbeat": "npm run demo:heartbeat -w server",
+    "user:create": "npm run user:create -w server --",
+    "build": "npm run build -w client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  },
+  "engines": {
+    "node": ">=20.11"
+  }
+}
