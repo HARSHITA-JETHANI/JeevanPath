@@ -70,5 +70,8 @@ export const env = {
   ETA_REFRESH_SECONDS: readNumber('ETA_REFRESH_SECONDS', 60, { min: 10, max: 600, integer: true }),
   LOCATION_MIN_INTERVAL_SECONDS: readNumber('LOCATION_MIN_INTERVAL_SECONDS', 3, { min: 0, max: 60 }),
 
+  // DEMO ONLY: the API keeps seeded ambulances searchable (simulated heartbeat every 60 s). Off in tests and production.
+  DEMO_HEARTBEAT: readBoolean('DEMO_HEARTBEAT', !isTest && process.env.NODE_ENV !== 'production'),
+
   SEED_DEMO_PASSWORD: readString('SEED_DEMO_PASSWORD', undefined),
 };

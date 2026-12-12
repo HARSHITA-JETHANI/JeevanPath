@@ -10,12 +10,6 @@ const MISSION_STEPS = [
   ['AT_HOSPITAL', 'At the hospital'],
 ];
 
-const CallButton = ({ big }) => (
-  <a href="tel:112" className={`rounded-lg bg-red-600 font-bold text-white hover:bg-red-700 ${big ? 'px-5 py-2.5 text-lg' : 'px-4 py-2'}`}>
-    Call 112
-  </a>
-);
-
 export function CancelButton({ onCancel, busy }) {
   return (
     <button
@@ -75,9 +69,8 @@ export function NoAmbulance({ reason, onRetry, busy, onCancel, cancelBusy }) {
   return (
     <div className="rounded-xl border border-red-200 bg-red-50 p-5">
       <p className="text-lg font-semibold text-red-800">{EMPTY_REASON_TEXT[reason] ?? 'No suitable ambulance is available right now.'}</p>
-      <p className="mt-1 text-red-700">Please call the national emergency number now. You can also search again in a moment.</p>
+      <p className="mt-1 text-red-700">If this is a real emergency, call 112. You can also search again in a moment.</p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <CallButton big />
         <button
           type="button"
           onClick={onRetry}

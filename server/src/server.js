@@ -3,6 +3,7 @@ import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { attachSocketServer } from './realtime/socket.js';
+import { startDemoHeartbeat } from './services/demo/demoHeartbeat.js';
 import { recoverDispatch } from './services/lifecycle/dispatchService.js';
 import { clearAllTimers } from './services/lifecycle/dispatchTimers.js';
 
@@ -28,8 +29,10 @@ async function start() {
     process.exit(1);
   });
 
+  let stopHeartbeat = () => {};
   server.listen(env.API_PORT, async () => {
     console.log(`JeevanPath API listening on http://localhost:${env.API_PORT}/api (database: ${env.MONGODB_URI})`);
+    if (env.DEMO_HEARTBEAT) stopHeartbeat = startDemoHeartbeat();
     try {
       const recovered = await recoverDispatch();
       if (Object.values(recovered).some(Boolean)) console.log('Dispatch recovery:', recovered);
@@ -41,6 +44,7 @@ async function start() {
   const shutdown = (signal) => {
     console.log(`${signal} received, shutting down...`);
     clearAllTimers();
+    stopHeartbeat();
     io.close();
     server.close(async () => {
       await disconnectDb();

@@ -54,11 +54,9 @@ npm run dev
 - Client: http://localhost:5173 (Vite proxies `/api` and `/socket.io` to the server)
 - API: http://localhost:5000/api/health
 
-During demos, keep seeded ambulances searchable (simulated heartbeat) in a second terminal:
-
-```powershell
-npm run demo:heartbeat
-```
+The API keeps the seeded demo ambulances searchable by itself (a simulated location heartbeat every 60 s,
+turned on by default outside production; set `DEMO_HEARTBEAT=false` in `server/.env` to turn it off).
+Without it, ambulances whose location is older than 10 minutes are hidden from search.
 
 ## Demo walkthrough (about 5 minutes)
 
@@ -110,5 +108,5 @@ docs/     architecture, shared contracts, CodeZero development record
 - **Beds**: hospitals track only General and ICU beds. NEWBORN cases need a hospital with a NICU facility and use an ICU bed.
 - **Live ETA**: recalculated at most once a minute per mission (to respect the public OSRM server), so it can lag
   a little behind the moving marker.
-- **Demo heartbeat**: refreshes seeded ambulance timestamps so they stay searchable while their drivers are not logged in.
+- **Demo heartbeat**: the API refreshes seeded ambulance timestamps every 60 s (labelled simulated) so they stay searchable while their drivers are not logged in.
 - **Data**: all hospitals, ambulances, drivers and staff are fictional.

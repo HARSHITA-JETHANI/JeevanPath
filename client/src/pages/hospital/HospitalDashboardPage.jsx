@@ -190,7 +190,7 @@ export default function HospitalDashboardPage() {
   if (state.loading) return <Spinner label="Loading your dashboard..." />;
   if (!state.data) return <ErrorBanner error={state.error} onRetry={load} />;
 
-  const { hospital, incoming, active, recent } = state.data;
+  const { hospital, incoming, active } = state.data;
   const busy = Boolean(action.busy);
 
   return (
@@ -254,24 +254,6 @@ export default function HospitalDashboardPage() {
               ))}
             </ul>
           </section>
-
-          {recent.length > 0 && (
-            <section>
-              <h2 className="mb-2 text-lg font-semibold">Recently finished</h2>
-              <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white text-sm">
-                {recent.map((r) => (
-                  <li key={r.publicId} className="flex justify-between px-4 py-2">
-                    <span>
-                      {r.publicId} · {r.categoryLabel}
-                    </span>
-                    <span className="text-slate-500">
-                      {r.statusLabel} · {time(r.updatedAt)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </div>
 
         <div className="lg:col-span-2">
