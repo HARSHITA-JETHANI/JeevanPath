@@ -109,7 +109,10 @@ Field-level details: [contracts/shared-contracts.md](contracts/shared-contracts.
 | Driver | `GET /driver/dashboard`, `PATCH /driver/availability`, `POST /driver/emergencies/:id/accept`, `…/decline`, `GET …/hospital-recommendations`, `POST …/hospital`, `POST …/hospital/withdraw`, `POST …/status`, `GET …/route?leg=`, `GET …/timeline` (CZ-4), `GET /driver/history` |
 | Hospital | `GET /hospital/dashboard`, `PATCH /hospital/beds`, `PATCH /hospital/profile`, `POST /hospital/emergencies/:id/acknowledge`, `…/reject`, `…/handover`, `GET …/timeline` (CZ-4), `GET /hospital/history` |
 
-🔑 = `X-Tracking-Token` header. Implemented in Stage 1: Meta and Auth.
+🔑 = `X-Tracking-Token` header. Implemented so far: Meta and Auth (Stage 1); `POST /emergencies`,
+`GET /emergencies/:publicId` and `GET …/ambulance-options` (Stage 2, ranking by CZ-1). `ambulance-options` answers
+`409 NOT_SEARCHING` unless the status is SEARCHING or NO_AMBULANCE_AVAILABLE, and skips ambulances already asked in
+the current dispatch round.
 
 ## 8. Socket.IO events
 

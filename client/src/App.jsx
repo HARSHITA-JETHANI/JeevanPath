@@ -5,6 +5,7 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
 import DriverDashboardPage from './pages/driver/DriverDashboardPage.jsx';
 import HospitalDashboardPage from './pages/hospital/HospitalDashboardPage.jsx';
 import HomePage from './pages/patient/HomePage.jsx';
+import TrackPage from './pages/patient/TrackPage.jsx';
 import StaffLoginPage from './pages/staff/StaffLoginPage.jsx';
 
 export default function App() {
@@ -12,6 +13,7 @@ export default function App() {
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
+        <Route path="track/:publicId" element={<TrackPage />} />
         <Route path="staff/login" element={<StaffLoginPage />} />
         <Route
           path="driver"
