@@ -156,7 +156,6 @@ The React app talks to the API over REST for every state change. Socket.IO only 
 | Services | `services/` | The business logic: ambulance matching, dispatch and the two-minute deadline, hospital matching and beds, live location and ETA, status rules and timeline, routing and geocoding. |
 | Models | `models/` | Mongoose schemas with database-level rules as a second line of defence. |
 
-More detail: [docs/architecture.md](docs/architecture.md) and [docs/contracts/shared-contracts.md](docs/contracts/shared-contracts.md).
 
 ---
 
@@ -379,8 +378,6 @@ npm test
 | Live location and ETA | `integration/location.api.test.js` |
 | API workflows, auth, models and config | `integration/emergencies.api.test.js`, `auth.api.test.js`, `app.api.test.js`, `models.test.js`, `unit/config/*`, `unit/seed/*`, `unit/lifecycle/*` |
 
-**Current status:** 335 of 335 tests pass. The client has no automated tests; it was checked by building it
-(`npm run build`) and by manual testing in the browser.
 
 ---
 
@@ -413,20 +410,8 @@ accept and reserve a bed:
 
 ![Hospital dashboard with an incoming patient](docs/screenshots/hospital-incoming.webp)
 
-Application screenshots still to capture and save in `docs/screenshots/`:
 
-- [x] Patient emergency request page (`/`)
-- [x] Ambulance selection list (`/track/<id>` while searching)
-- [ ] Patient live tracking page with the moving ambulance and ETA
-- [x] Driver dashboard: incoming request with the two-minute countdown
-- [x] Driver dashboard: current mission
-- [ ] Driver dashboard: hospital recommendations
-- [x] Hospital dashboard: incoming patient
-- [ ] Hospital dashboard: accepted patient on the way
-- [x] Hospital dashboard: General / ICU bed management
-- [ ] Status timeline
 
-_Add the images here once captured, e.g. `![Patient request page](docs/screenshots/patient-request.png)`._
 
 ---
 
