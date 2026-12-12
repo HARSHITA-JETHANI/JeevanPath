@@ -3,6 +3,7 @@ import { getHealth } from '../controllers/meta.controller.js';
 import authRoutes from './auth.routes.js';
 import driverRoutes from './driver.routes.js';
 import emergencyRoutes from './emergencies.routes.js';
+import hospitalRoutes from './hospital.routes.js';
 import metaRoutes from './meta.routes.js';
 import timelineRoutes from './timeline.routes.js';
 
@@ -16,6 +17,6 @@ router.use('/auth', authRoutes);
 router.use('/emergencies', emergencyRoutes);
 router.use(timelineRoutes); // CZ-4: full paths /emergencies/:publicId/timeline, /driver/..., /hospital/...
 router.use('/driver', driverRoutes);
-// Stage 5: router.use('/hospital', ...)
+router.use('/hospital', hospitalRoutes);
 
 export default router;

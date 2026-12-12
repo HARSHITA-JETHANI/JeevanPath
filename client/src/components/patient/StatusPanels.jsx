@@ -117,6 +117,12 @@ export function AssignedAmbulance({ emergency, onCancel, busy, canCancel }) {
       {assigned?.etaMinutesAtAcceptance != null && status === 'ACCEPTED' && (
         <p className="text-sm text-slate-600">Expected in about {assigned.etaMinutesAtAcceptance} min (when accepted).</p>
       )}
+      {emergency.hospital && (
+        <p className="mt-2 rounded-lg bg-white/70 p-2 text-sm">
+          Hospital: <span className="font-medium">{emergency.hospital.name}</span>
+          {emergency.hospital.status === 'ACKNOWLEDGED' ? ' - ready for you' : ' - waiting for the hospital to confirm'}
+        </p>
+      )}
       <ol className="mt-4 space-y-1.5 text-sm">
         {MISSION_STEPS.map(([key, label], index) => (
           <li key={key} className={`flex items-center gap-2 ${index <= currentIndex ? 'font-medium text-slate-900' : 'text-slate-400'}`}>
@@ -138,7 +144,9 @@ export function FinalState({ emergency }) {
   const cancelled = emergency.status === 'CANCELLED';
   return (
     <div className={`rounded-xl border p-5 ${cancelled ? 'border-slate-200 bg-white' : 'border-emerald-200 bg-emerald-50'}`}>
-      <p className="text-lg font-semibold">{cancelled ? 'This request was cancelled.' : 'The patient was handed over to the hospital.'}</p>
+      <p className="text-lg font-semibold">
+        {cancelled ? 'This request was cancelled.' : `The patient was handed over to ${emergency.hospital?.name ?? 'the hospital'}.`}
+      </p>
       {cancelled && <p className="mt-1 text-sm text-slate-600">If you still need help, make a new request or call 112.</p>}
     </div>
   );

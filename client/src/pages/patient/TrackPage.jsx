@@ -259,6 +259,13 @@ export default function TrackPage() {
                   </Tooltip>
                 </CircleMarker>
               ))}
+            {emergency.hospital?.location && MISSION_STATUSES.has(emergency.status) && (
+              <CircleMarker center={[emergency.hospital.location.lat, emergency.hospital.location.lng]} radius={10} pathOptions={marker('#059669')}>
+                <Tooltip permanent direction="top" offset={[0, -10]}>
+                  Hospital
+                </Tooltip>
+              </CircleMarker>
+            )}
             {[requested, assigned].filter(Boolean).map((a) => (
               <CircleMarker key={a.registrationNumber} center={[a.location.lat, a.location.lng]} radius={10} pathOptions={marker('#2563eb')}>
                 <Tooltip permanent direction="top" offset={[0, -10]}>

@@ -114,7 +114,12 @@ Field-level details: [contracts/shared-contracts.md](contracts/shared-contracts.
 `GET /emergencies/:publicId` and `GET …/ambulance-options` (Stage 2, ranking by CZ-1); timelines (CZ-4);
 Stage 4 dispatch: `POST …/select-ambulance`, `…/search-again`, `…/cancel`, `GET /driver/dashboard`,
 `PATCH /driver/availability`, `POST /driver/emergencies/:id/accept|decline|status` (code in
-`services/lifecycle/dispatchService.js`, timers in `dispatchTimers.js`, sockets in `realtime/`). `ambulance-options` answers
+`services/lifecycle/dispatchService.js`, timers in `dispatchTimers.js`, sockets in `realtime/`).
+Stage 5 hospital step: `GET /driver/emergencies/:id/hospital-options` (CZ-2, re-ranked live and stored),
+`POST /driver/emergencies/:id/hospital` `{ hospitalId }`, `POST …/hospital/withdraw`, `GET /hospital/dashboard`,
+`PATCH /hospital/capacity`, `POST /hospital/emergencies/:id/acknowledge|reject|complete` (code in
+`services/lifecycle/hospitalService.js` and `hospitalDashboardService.js`). Socket events: `hospital:incoming`,
+`hospital:update`, `driver:hospital-update`, `driver:mission-completed`. `ambulance-options` answers
 `409 NOT_SEARCHING` unless the status is SEARCHING or NO_AMBULANCE_AVAILABLE, and skips ambulances already asked in
 the current dispatch round.
 

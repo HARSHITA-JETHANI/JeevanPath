@@ -3,10 +3,10 @@
 // by CZ-3's validate(); the Mongoose schema stays as a second line of defence.
 
 import { env } from '../../config/env.js';
-import { ACTOR_TYPES, DISPATCH_OUTCOME, VEHICLE_LEVEL_LABELS } from '../../config/constants.js';
+import { ACTOR_TYPES, DISPATCH_OUTCOME, HOSPITAL_ASSIGNMENT_STATUS, VEHICLE_LEVEL_LABELS } from '../../config/constants.js';
 import { getCategoryRequirements } from '../../config/emergencyCategories.js';
 import { EMERGENCY_STATUS, EMERGENCY_STATUS_LABELS } from '../../config/emergencyStatus.js';
-import { Ambulance, Emergency, User } from '../../models/index.js';
+import { Ambulance, Emergency, Hospital, User } from '../../models/index.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { fromGeoPoint, toGeoPoint } from '../../utils/geoPoint.js';
 import { generatePublicId } from '../../utils/publicId.js';
@@ -20,6 +20,12 @@ export const AMBULANCE_OPTIONS_LIMIT = 5;
 
 // Statuses in which the patient may look at (and later choose from) the ambulance list.
 const OPTION_STATUSES = new Set([EMERGENCY_STATUS.SEARCHING, EMERGENCY_STATUS.NO_AMBULANCE_AVAILABLE]);
+
+const PATIENT_VISIBLE_ASSIGNMENTS = new Set([
+  HOSPITAL_ASSIGNMENT_STATUS.AWAITING_ACK,
+  HOSPITAL_ASSIGNMENT_STATUS.ACKNOWLEDGED,
+  HOSPITAL_ASSIGNMENT_STATUS.COMPLETED,
+]);
 
 // The first timeline entry (CZ-4). The request already exists at this point and the patient needs their tracking
 // token, so a failed history write is logged instead of failing the whole request.
@@ -145,6 +151,22 @@ export async function getPatientView(emergencyId) {
       driver: driver ? { name: driver.name, phone: driver.phone } : null,
       etaMinutesAtAcceptance: accepted?.etaSeconds == null ? null : Math.ceil(accepted.etaSeconds / 60),
     };
+  }
+
+  // Destination hospital, once one is waiting to answer, has accepted, or received the patient.
+  const assignment = emergency.hospitalAssignment;
+  view.hospital = null;
+  if (assignment && PATIENT_VISIBLE_ASSIGNMENTS.has(assignment.status)) {
+    const hospital = await Hospital.findById(assignment.hospital).select('name address phone location').lean();
+    if (hospital) {
+      view.hospital = {
+        name: hospital.name,
+        address: hospital.address,
+        phone: hospital.phone,
+        location: fromGeoPoint(hospital.location),
+        status: assignment.status,
+      };
+    }
   }
   return view;
 }

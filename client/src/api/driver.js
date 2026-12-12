@@ -7,3 +7,8 @@ export const acceptRequest = (id) => request({ method: 'post', url: `/driver/eme
 export const declineRequest = (id) => request({ method: 'post', url: `/driver/emergencies/${id}/decline`, data: {} });
 export const updateMissionStatus = (id, status) =>
   request({ method: 'post', url: `/driver/emergencies/${id}/status`, data: { status } });
+
+// Hospital step (Stage 5)
+export const fetchHospitalOptions = (id) => request({ method: 'get', url: `/driver/emergencies/${id}/hospital-options` });
+export const chooseHospital = (id, hospitalId) => request({ method: 'post', url: `/driver/emergencies/${id}/hospital`, data: { hospitalId } });
+export const withdrawHospital = (id) => request({ method: 'post', url: `/driver/emergencies/${id}/hospital/withdraw`, data: {} });

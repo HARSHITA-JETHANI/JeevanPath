@@ -11,12 +11,13 @@ import { env } from '../../config/env.js';
 import { ACTOR_TYPES, AMBULANCE_STATUS, DISPATCH_OUTCOME } from '../../config/constants.js';
 import { EMERGENCY_STATUS } from '../../config/emergencyStatus.js';
 import { Ambulance, Emergency } from '../../models/index.js';
-import { notifyDriver, notifyEmergency } from '../../realtime/notify.js';
+import { notifyDriver, notifyEmergency, notifyHospital } from '../../realtime/notify.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { fromGeoPoint } from '../../utils/geoPoint.js';
 import { findAndRankAmbulances } from '../ambulanceMatching/index.js';
 import { canTransition, transitionEmergency } from '../timeline/index.js';
 import { armTimer, clearTimer } from './dispatchTimers.js';
+import { ACTIVE_ASSIGNMENT_STATUSES, generateRecommendationsSafely, onEmergencyCancelled } from './hospitalService.js';
 
 const { ObjectId } = mongoose.Types;
 const S = EMERGENCY_STATUS;
@@ -286,7 +287,8 @@ export async function acceptRequest(emergencyId, driverUser) {
     { $set: { status: AMBULANCE_STATUS.ON_MISSION } },
   );
   announceStatus(emergency);
-  // Stage 5: hospital recommendations (CZ-2) are generated here.
+  // Top suitable hospitals (CZ-2) for the driver. Never fails the accept: errors are logged, the driver can refresh.
+  await generateRecommendationsSafely(emergency);
   return emergency;
 }
 
@@ -420,7 +422,8 @@ export async function cancelEmergency(emergencyId, actor, reason = '') {
     await releaseAmbulance(current.ambulance, emergency._id, [AMBULANCE_STATUS.ON_MISSION]);
     notifyDriver(current.driver, 'driver:mission-cancelled', { emergencyId: String(emergency._id) });
   }
-  // Stage 5: release a reserved hospital bed here.
+  // Uses the document returned by the cancelling write, so a bed reserved just before is released.
+  await onEmergencyCancelled(emergency, actor);
   announceStatus(emergency);
   return emergency;
 }
@@ -462,6 +465,9 @@ export async function updateMissionStatus(emergencyId, driverUser, to) {
     guard: { driver: driverUser._id },
   });
   announceStatus(emergency);
+  if (ACTIVE_ASSIGNMENT_STATUSES.includes(emergency.hospitalAssignment?.status)) {
+    notifyHospital(emergency.hospitalAssignment.hospital, 'hospital:update', { emergencyId: String(emergency._id) });
+  }
   return emergency;
 }
 

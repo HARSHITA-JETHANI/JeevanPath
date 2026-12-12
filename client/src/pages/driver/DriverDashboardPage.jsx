@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CircleMarker, Tooltip } from 'react-leaflet';
 import * as driverApi from '../../api/driver.js';
 import { fetchServiceArea } from '../../api/meta.js';
+import HospitalChoice from '../../components/driver/HospitalChoice.jsx';
 import JaipurMap from '../../components/map/JaipurMap.jsx';
 import ErrorBanner from '../../components/ui/ErrorBanner.jsx';
 import Spinner from '../../components/ui/Spinner.jsx';
@@ -103,7 +104,7 @@ function IncomingRequest({ request, serverNow, onAccept, onDecline, busy }) {
   );
 }
 
-function Mission({ mission, onStep, busy }) {
+function Mission({ mission, onStep, busy, onDashboard }) {
   return (
     <section className="rounded-xl border border-emerald-300 bg-emerald-50 p-5">
       <p className="text-sm font-semibold uppercase tracking-wide text-emerald-800">Current mission · {mission.publicId}</p>
@@ -132,9 +133,10 @@ function Mission({ mission, onStep, busy }) {
           </button>
         ))}
       </div>
-      {mission.status === 'PATIENT_ONBOARD' && (
-        <p className="mt-3 text-sm text-slate-600">Choosing a hospital (top 3 suitable hospitals with free beds) is added in Stage 5.</p>
+      {mission.status === 'PATIENT_ONBOARD' && mission.hospitalAssignment?.status !== 'ACKNOWLEDGED' && (
+        <p className="mt-3 text-sm text-slate-600">You can leave for the hospital once a hospital has confirmed.</p>
       )}
+      <HospitalChoice mission={mission} onDashboard={onDashboard} />
     </section>
   );
 }
@@ -160,10 +162,11 @@ export default function DriverDashboardPage() {
   }, [load]);
 
   useSocketEvents(
-    ['driver:request', 'driver:request-withdrawn', 'driver:mission-cancelled', 'emergency:status'],
+    ['driver:request', 'driver:request-withdrawn', 'driver:mission-cancelled', 'driver:mission-completed', 'driver:hospital-update', 'emergency:status'],
     (name) => {
       if (name === 'driver:request-withdrawn') setAction((a) => ({ ...a, notice: 'The request was withdrawn (time ran out or the patient cancelled).' }));
       if (name === 'driver:mission-cancelled') setAction((a) => ({ ...a, notice: 'The patient cancelled your mission. You are available again.' }));
+      if (name === 'driver:mission-completed') setAction((a) => ({ ...a, notice: 'The hospital confirmed the handover. Mission complete - you are available again.' }));
       load();
     },
     () => load(),
@@ -211,7 +214,14 @@ export default function DriverDashboardPage() {
               onDecline={() => run('decline', () => driverApi.declineRequest(request.emergencyId))}
             />
           )}
-          {mission && <Mission mission={mission} busy={action.busy} onStep={(status) => run(status, () => driverApi.updateMissionStatus(mission.emergencyId, status))} />}
+          {mission && (
+            <Mission
+              mission={mission}
+              busy={action.busy}
+              onDashboard={(data) => setState((s) => ({ ...s, data }))}
+              onStep={(status) => run(status, () => driverApi.updateMissionStatus(mission.emergencyId, status))}
+            />
+          )}
           {!request && !mission && (
             <section className="rounded-xl border border-slate-200 bg-white p-5 text-slate-600">
               {ambulance?.status === 'AVAILABLE'
@@ -238,6 +248,17 @@ export default function DriverDashboardPage() {
                 >
                   <Tooltip permanent direction="top" offset={[0, -10]}>
                     Pickup
+                  </Tooltip>
+                </CircleMarker>
+              )}
+              {mission?.hospitalAssignment?.location && ['AWAITING_ACK', 'ACKNOWLEDGED'].includes(mission.hospitalAssignment.status) && (
+                <CircleMarker
+                  center={[mission.hospitalAssignment.location.lat, mission.hospitalAssignment.location.lng]}
+                  radius={10}
+                  pathOptions={{ color: '#047857', fillColor: '#10b981', fillOpacity: 0.9 }}
+                >
+                  <Tooltip permanent direction="top" offset={[0, -10]}>
+                    Hospital
                   </Tooltip>
                 </CircleMarker>
               )}
