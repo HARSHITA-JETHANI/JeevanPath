@@ -390,7 +390,12 @@ npm test
 
 ## Screenshots and demonstration
 
-There are no screenshots in the repository yet. Suggested screenshots to capture and save in `docs/screenshots/`:
+**Code0 in VS Code** - the end of Code0's report for the hospital matching task (CZ-2), listing the follow-up
+changes it left for integration, with the Code0 task list on the right:
+
+![Code0 session in VS Code showing the CZ-2 hospital matching report](docs/screenshots/codezero-cz2-session.png)
+
+Application screenshots still to capture and save in `docs/screenshots/`:
 
 - [ ] Patient emergency request page (`/`)
 - [ ] Ambulance selection list (`/track/<id>` while searching)
@@ -422,7 +427,8 @@ code and checked again.
 
 Test counts are the current numbers of tests in each module's test files (they include later updates). The
 per-activity record templates in [docs/codezero](docs/codezero) are still to be completed with the dates,
-screenshots and notes from the actual Code0 sessions.
+screenshots and notes from the actual Code0 sessions. A screenshot of the CZ-2 session is in
+[Screenshots](#screenshots-and-demonstration).
 
 The rest of the application (architecture, patient/driver/hospital flows, dispatch, real-time updates, frontend) was
 written with the help of **Claude Code** (Anthropic) as an AI coding assistant, and likewise reviewed and tested.
@@ -464,4 +470,4 @@ written with the help of **Claude Code** (Anthropic) as an AI coding assistant, 
 | Project | JeevanPath - emergency ambulance coordination prototype |
 | Stack | MERN: MongoDB, Express, React, Node.js (+ Socket.IO) |
 | Type | Student-built full-stack project |
-| Author | _Your name, course and institution_ |
+| Author | Harshita Jethani, Manipal University Jaipur |
