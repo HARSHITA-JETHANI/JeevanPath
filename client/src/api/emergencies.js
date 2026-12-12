@@ -8,5 +8,8 @@ export const createEmergency = (payload) => request({ method: 'post', url: '/eme
 export const fetchEmergency = (publicId, token) =>
   request({ method: 'get', url: `/emergencies/${encodeURIComponent(publicId)}`, headers: auth(token) }).then((d) => d.emergency);
 
-export const fetchAmbulanceOptions = (publicId, token) =>
+export const fetchTimeline = (publicId, token) =>
+  request({ method: 'get', url: `/emergencies/${encodeURIComponent(publicId)}/timeline`, headers: auth(token) }).then((d) => d.timeline);
+
+export const fetchAmbulanceOptions =(publicId, token) =>
   request({ method: 'get', url: `/emergencies/${encodeURIComponent(publicId)}/ambulance-options`, headers: auth(token) });

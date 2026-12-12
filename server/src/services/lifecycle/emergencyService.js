@@ -2,7 +2,8 @@
 // Ambulance discovery/ranking is delegated to CZ-1 (findAndRankAmbulances). Requests are validated on the routes
 // by CZ-3's validate(); the Mongoose schema stays as a second line of defence.
 
-import { VEHICLE_LEVEL_LABELS } from '../../config/constants.js';
+import { env } from '../../config/env.js';
+import { ACTOR_TYPES, VEHICLE_LEVEL_LABELS } from '../../config/constants.js';
 import { getCategoryRequirements } from '../../config/emergencyCategories.js';
 import { EMERGENCY_STATUS, EMERGENCY_STATUS_LABELS } from '../../config/emergencyStatus.js';
 import { Emergency } from '../../models/index.js';
@@ -10,6 +11,7 @@ import { ApiError } from '../../utils/ApiError.js';
 import { fromGeoPoint, toGeoPoint } from '../../utils/geoPoint.js';
 import { generatePublicId } from '../../utils/publicId.js';
 import { findAndRankAmbulances } from '../ambulanceMatching/index.js';
+import { recordEmergencyCreated } from '../timeline/index.js';
 import { generateTrackingToken, hashTrackingToken } from './trackingToken.js';
 
 const PUBLIC_ID_ATTEMPTS = 5;
@@ -17,6 +19,19 @@ export const AMBULANCE_OPTIONS_LIMIT = 5;
 
 // Statuses in which the patient may look at (and later choose from) the ambulance list.
 const OPTION_STATUSES = new Set([EMERGENCY_STATUS.SEARCHING, EMERGENCY_STATUS.NO_AMBULANCE_AVAILABLE]);
+
+// The first timeline entry (CZ-4). The request already exists at this point and the patient needs their tracking
+// token, so a failed history write is logged instead of failing the whole request.
+async function recordCreated(emergency) {
+  try {
+    await recordEmergencyCreated({
+      emergency,
+      actor: { type: ACTOR_TYPES.PATIENT, userId: null, displayName: emergency.patientName },
+    });
+  } catch (err) {
+    if (!env.isTest) console.error('[timeline] failed to record CREATED event', err);
+  }
+}
 
 const isDuplicatePublicId = (err) => err?.code === 11000 && Object.hasOwn(err.keyPattern ?? {}, 'publicId');
 
@@ -46,6 +61,7 @@ export async function createEmergency(input) {
   for (let attempt = 1; ; attempt += 1) {
     try {
       const emergency = await Emergency.create({ ...base, publicId: generatePublicId() });
+      await recordCreated(emergency);
       return { emergency, trackingToken };
     } catch (err) {
       // 31^6 ≈ 887 million IDs, so a clash is rare; retry a few times with a fresh ID.

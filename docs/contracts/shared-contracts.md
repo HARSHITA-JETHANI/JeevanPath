@@ -105,6 +105,15 @@ The allowed transitions table belongs to CZ-4.
   `validators/emergency.schemas.js`: `emergencyCreateSchema` (phone normalised to `+91XXXXXXXXXX`),
   `selectAmbulanceSchema`, `cancelEmergencySchema`, `publicIdParamSchema`, `isServiceAreaIssue`.
   `validators/auth.schemas.js` (Claude): `loginSchema`.
+- **CZ-4** `services/timeline/index.js`: `ALLOWED_TRANSITIONS` (the only status machine), `canTransition`,
+  `getAllowedNextStatuses`, `assertTransition`; `transitionEmergency({ emergencyId, to, actor, from, note, guard,
+  update, eventData })` -> `{ emergency, event, from }` - the ONLY way to change `Emergency.status`. One conditional
+  write; errors: `400 INVALID_TRANSITION_INPUT`, `404 NOT_FOUND`, `409 INVALID_TRANSITION`, `403 ACTOR_NOT_ALLOWED`,
+  `409 STATUS_CONFLICT` (lost a race / `from` mismatch), `409 HOSPITAL_NOT_ACKNOWLEDGED`, `409 GUARD_FAILED`.
+  `recordEmergencyCreated` (called by `createEmergency`), `recordEmergencyEvent` (hospital/bed events),
+  `getTimeline(id, { audience })`. Model `EmergencyEvent` (append-only, `EVENT_TYPES`).
+  Routes (mounted in `routes/index.js`): `GET /emergencies/:publicId/timeline` (token),
+  `GET /driver/emergencies/:id/timeline`, `GET /hospital/emergencies/:id/timeline`.
 
 ## Test helpers (`server/tests/helpers/`)
 

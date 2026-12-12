@@ -101,6 +101,20 @@ describe('POST /api/emergencies', () => {
     expect(await Emergency.countDocuments()).toBe(0);
   });
 
+  it('records a CREATED timeline entry the patient can read (CZ-4)', async () => {
+    const created = await request(app).post('/api/emergencies').send(validBody());
+    const { emergency, trackingToken } = created.body.data;
+
+    const res = await withToken(request(app).get(`/api/emergencies/${emergency.publicId}/timeline`), trackingToken);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ publicId: emergency.publicId, status: EMERGENCY_STATUS.SEARCHING });
+    expect(res.body.data.timeline).toEqual([
+      expect.objectContaining({ type: 'CREATED', label: 'Request created', toStatus: 'SEARCHING', actor: { type: 'PATIENT', displayName: 'You' } }),
+    ]);
+    expect(JSON.stringify(res.body)).not.toMatch(/userId|Asha/);
+  });
+
   it('normalises the phone number before saving (CZ-3 schema)', async () => {
     const res = await request(app)
       .post('/api/emergencies')

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CircleMarker, Tooltip } from 'react-leaflet';
 import { Link, useParams } from 'react-router-dom';
-import { fetchAmbulanceOptions, fetchEmergency } from '../../api/emergencies.js';
+import { fetchAmbulanceOptions, fetchEmergency, fetchTimeline } from '../../api/emergencies.js';
 import { fetchServiceArea } from '../../api/meta.js';
 import JaipurMap from '../../components/map/JaipurMap.jsx';
 import AmbulanceOptionCard from '../../components/patient/AmbulanceOptionCard.jsx';
+import Timeline from '../../components/patient/Timeline.jsx';
 import ErrorBanner from '../../components/ui/ErrorBanner.jsx';
 import Spinner from '../../components/ui/Spinner.jsx';
 import { EMPTY_REASON_TEXT } from '../../utils/format.js';
@@ -60,7 +61,7 @@ function NoAmbulance({ reason, onRetry }) {
 export default function TrackPage() {
   const { publicId } = useParams();
   const token = useMemo(() => readTrackingToken(publicId), [publicId]);
-  const [base, setBase] = useState({ loading: true, error: null, emergency: null, serviceArea: null });
+  const [base, setBase] = useState({ loading: true, error: null, emergency: null, serviceArea: null, timeline: [] });
   const [opts, setOpts] = useState({ loading: false, error: null, data: null });
   const [hovered, setHovered] = useState(null);
 
@@ -77,8 +78,12 @@ export default function TrackPage() {
     if (!token) return;
     setBase((b) => ({ ...b, loading: true, error: null }));
     try {
-      const [emergency, serviceArea] = await Promise.all([fetchEmergency(publicId, token), fetchServiceArea()]);
-      setBase({ loading: false, error: null, emergency, serviceArea });
+      const [emergency, serviceArea, timeline] = await Promise.all([
+        fetchEmergency(publicId, token),
+        fetchServiceArea(),
+        fetchTimeline(publicId, token),
+      ]);
+      setBase({ loading: false, error: null, emergency, serviceArea, timeline });
       if (OPTION_STATUSES.has(emergency.status)) loadOptions();
     } catch (error) {
       setBase((b) => ({ ...b, loading: false, error }));
@@ -162,7 +167,7 @@ export default function TrackPage() {
           )}
         </div>
 
-        <div className="lg:col-span-2">
+        <div className="space-y-4 lg:col-span-2">
           <JaipurMap serviceArea={{ ...serviceArea, center: { lat: emergency.pickup.lat, lng: emergency.pickup.lng } }} className="h-80 lg:h-[28rem]">
             <CircleMarker center={[emergency.pickup.lat, emergency.pickup.lng]} radius={10} pathOptions={{ color: '#b91c1c', fillColor: '#dc2626', fillOpacity: 0.9 }}>
               <Tooltip permanent direction="top" offset={[0, -10]}>
@@ -182,6 +187,7 @@ export default function TrackPage() {
               </CircleMarker>
             ))}
           </JaipurMap>
+          <Timeline entries={base.timeline} />
         </div>
       </section>
     </div>

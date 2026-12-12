@@ -8,7 +8,8 @@ free bed from the top three recommendations.
 > In a real emergency, call **112**.
 
 **Status:** Stage 1 (foundation), CZ-1 (ambulance ranking, by CodeZero), Stage 2 (patient request form and ranked
-ambulance list), CZ-3 (request validation, by CodeZero) and its Stage 3 integration complete. Next: CZ-4. See [docs/architecture.md](docs/architecture.md).
+ambulance list), CZ-3 (request validation, by CodeZero) and its Stage 3 integration, and CZ-4 (status rules and
+timeline, by CodeZero) complete. Next: Stage 4 (dispatch: driver request with 2-minute deadline and reassignment). See [docs/architecture.md](docs/architecture.md).
 
 ## Tech stack
 
