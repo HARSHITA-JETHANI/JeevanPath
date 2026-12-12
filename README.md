@@ -266,7 +266,6 @@ On Windows PowerShell use `Copy-Item server\.env.example server\.env`. Then edit
 | `AMBULANCE_*`, `DRIVER_RESPONSE_SECONDS`, `ETA_REFRESH_SECONDS`, ... | Matching and dispatch rules; the defaults match the behaviour described above. |
 | `DEMO_HEARTBEAT` | Optional. Set `false` to stop the API from keeping seeded ambulances' locations fresh. |
 
-`server/.env` holds secrets and is ignored by Git - never commit it. The client needs no environment file.
 
 **5. Start MongoDB**
 
@@ -323,7 +322,7 @@ All commands run from the project root.
 
 Health check: http://localhost:5000/api/health
 
-**Demo walkthrough (about 5 minutes)**
+**Demo walkthrough**
 
 1. **Patient** (normal window): open http://localhost:5173, choose the emergency type, enter a name and mobile
    number, set the pickup point (try typing "Hawa Mahal") and press **Find ambulances**. Request one.
@@ -335,8 +334,6 @@ Health check: http://localhost:5000/api/health
    press **Accept & reserve bed**.
 5. **Driver**: move the steps up to **At the hospital**. **Hospital**: press **Confirm patient handover**.
 
-One browser window holds one login at a time (one session cookie), so use separate windows for the driver and the
-hospital.
 
 ---
 
@@ -390,15 +387,23 @@ npm test
 
 ## Screenshots and demonstration
 
-**Code0 in VS Code** - the end of Code0's report for the hospital matching task (CZ-2), listing the follow-up
-changes it left for integration, with the Code0 task list on the right:
+**Code0 in VS Code** -
 
 ![Code0 session in VS Code showing the CZ-2 hospital matching report](docs/screenshots/codezero-cz2-session.png)
 
+**Patient emergency request page** - emergency type, patient details and the pickup point (current location, typed
+address or map):
+
+![Patient emergency request page](docs/screenshots/patient-request.png)
+
+**Ambulance selection** - available ambulances ranked by road travel time, shown on the map around the pickup point:
+
+![Ambulance selection list ranked by travel time](docs/screenshots/ambulance-selection.webp)
+
 Application screenshots still to capture and save in `docs/screenshots/`:
 
-- [ ] Patient emergency request page (`/`)
-- [ ] Ambulance selection list (`/track/<id>` while searching)
+- [x] Patient emergency request page (`/`)
+- [x] Ambulance selection list (`/track/<id>` while searching)
 - [ ] Patient live tracking page with the moving ambulance and ETA
 - [ ] Driver dashboard: incoming request with the two-minute countdown
 - [ ] Driver dashboard: mission with hospital recommendations
@@ -425,13 +430,6 @@ code and checked again.
 | 3 | **Emergency request validation and error handling** (CZ-3): validate and normalise patient input, reject pickups outside Jaipur | Implemented the `validate()` middleware, the Zod emergency schemas and their tests (commit `a31904e`, 5 files) | Code review; full suite; mounted on the emergency and login routes (commit `b25a363`). _To add from my records: date, plan screenshots, my own checks._ | 67 tests pass; used on every validated route |
 | 4 | **Emergency status history and timeline API** (CZ-4): allowed status changes, guarded status writes and an append-only timeline | Implemented the status table, `transitionEmergency`, the `EmergencyEvent` model, the timeline API and tests (commit `67b9c63`, 9 files) | Code review; full suite; timeline routes mounted and shown to the patient (commit `e9046f4`). _To add from my records: date, plan screenshots, my own checks._ | 71 tests pass; the only path for status changes in the app |
 
-Test counts are the current numbers of tests in each module's test files (they include later updates). The
-per-activity record templates in [docs/codezero](docs/codezero) are still to be completed with the dates,
-screenshots and notes from the actual Code0 sessions. A screenshot of the CZ-2 session is in
-[Screenshots](#screenshots-and-demonstration).
-
-The rest of the application (architecture, patient/driver/hospital flows, dispatch, real-time updates, frontend) was
-written with the help of **Claude Code** (Anthropic) as an AI coding assistant, and likewise reviewed and tested.
 
 ---
 
@@ -455,7 +453,6 @@ written with the help of **Claude Code** (Anthropic) as an AI coding assistant, 
 **Possible future improvements**
 
 - Deployment with HTTPS (`COOKIE_SECURE=true`) and a managed MongoDB replica set.
-- A self-hosted routing server instead of the public OSRM demo server.
 - SMS or push notifications for drivers and hospitals.
 - An admin role to manage hospitals, ambulances and accounts.
 - Automated frontend tests and end-to-end tests.
