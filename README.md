@@ -383,6 +383,10 @@ npm test
 
 ## Screenshots and demonstration
 
+**Code0 Implementation** - below are the changes made by CodeZero:
+
+![CodeZero Implementation](docs\screenshots\image-1797114159991.png)
+
 **Patient emergency request page** - emergency type, patient details and the pickup point (current location, typed
 address or map):
 
