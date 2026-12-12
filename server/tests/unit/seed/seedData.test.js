@@ -17,7 +17,7 @@ describe('Jaipur seed data', () => {
   it('includes the edge cases used in matching demos', () => {
     expect(JAIPUR_HOSPITALS.some((h) => !h.acceptingEmergencies)).toBe(true);
     expect(JAIPUR_HOSPITALS.some((h) => h.beds.icu.total > 0 && h.beds.icu.available === 0)).toBe(true);
-    expect(JAIPUR_HOSPITALS.some((h) => h.beds.emergency.total > 0 && h.beds.emergency.available === 0)).toBe(true);
+    expect(JAIPUR_HOSPITALS.some((h) => h.beds.general.total > 0 && h.beds.general.available === 0)).toBe(true);
   });
 
   it('has fourteen ambulances: 5 BLS, 6 ALS, 3 MICU, all inside Jaipur', () => {

@@ -105,6 +105,9 @@ docs/     architecture, shared contracts, CodeZero development record
 - **GPS**: the driver chooses Off / Real GPS / Simulated driving. Real GPS works only inside the Jaipur demo area.
   Simulated driving moves the ambulance in a straight line (sped up) to the pickup, then to the confirmed hospital;
   it is stored and shown as "simulated" everywhere.
+- **Address search**: a typed pickup address is looked up with OpenStreetMap's public Nominatim service (Jaipur only,
+  at most one search per second, cached). If it is down, the patient can still use their location or tap the map.
+- **Beds**: hospitals track only General and ICU beds. NEWBORN cases need a hospital with a NICU facility and use an ICU bed.
 - **Live ETA**: recalculated at most once a minute per mission (to respect the public OSRM server), so it can lag
   a little behind the moving marker.
 - **Demo heartbeat**: refreshes seeded ambulance timestamps so they stay searchable while their drivers are not logged in.

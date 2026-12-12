@@ -23,38 +23,12 @@ import Timeline from '../../components/patient/Timeline.jsx';
 import ErrorBanner from '../../components/ui/ErrorBanner.jsx';
 import Spinner from '../../components/ui/Spinner.jsx';
 import { useSocketEvents } from '../../realtime/socket.js';
-import { readTrackingToken, trackingUrl } from '../../utils/trackingToken.js';
+import { readTrackingToken } from '../../utils/trackingToken.js';
 
 const MISSION_STATUSES = new Set(['ACCEPTED', 'EN_ROUTE_TO_PICKUP', 'AT_PICKUP', 'PATIENT_ONBOARD', 'EN_ROUTE_TO_HOSPITAL', 'AT_HOSPITAL']);
 const CANCELLABLE = new Set(['SEARCHING', 'AMBULANCE_REQUESTED', 'NO_AMBULANCE_AVAILABLE', 'ACCEPTED', 'EN_ROUTE_TO_PICKUP', 'AT_PICKUP']);
 const TERMINAL = new Set(['COMPLETED', 'CANCELLED']);
 const POLL_MS = 15000; // safety net if a live update is missed
-
-function TrackingLinkBox({ publicId, token }) {
-  const [copied, setCopied] = useState(false);
-  const url = trackingUrl(publicId, token);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  };
-  return (
-    <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
-      <p className="font-medium text-amber-900">Keep this private link to follow your request</p>
-      <p className="mt-1 text-amber-800">Anyone with this link can see the request, so share it only with family.</p>
-      <div className="mt-2 flex gap-2">
-        <input readOnly value={url} className="min-w-0 flex-1 rounded-md border border-amber-200 bg-white px-2 py-1 text-xs" onFocus={(e) => e.target.select()} />
-        <button type="button" onClick={copy} className="rounded-md bg-amber-600 px-3 py-1 font-medium text-white hover:bg-amber-700">
-          {copied ? 'Copied' : 'Copy'}
-        </button>
-      </div>
-    </div>
-  );
-}
 
 const marker = (color) => ({ color, fillColor: color, fillOpacity: 0.85 });
 
@@ -250,12 +224,8 @@ export default function TrackPage() {
           </p>
           {emergency.pickup.address && <p className="text-sm text-slate-500">Pickup: {emergency.pickup.address}</p>}
         </div>
-        <a href="tel:112" className="rounded-lg border border-red-300 px-4 py-2 font-medium text-red-700 hover:bg-red-50">
-          Call 112
-        </a>
       </section>
 
-      {!TERMINAL.has(emergency.status) && <TrackingLinkBox publicId={emergency.publicId} token={token} />}
 
       <section className="grid gap-6 lg:grid-cols-5">
         <div className="space-y-3 lg:col-span-3">

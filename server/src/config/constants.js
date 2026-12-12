@@ -70,10 +70,8 @@ export const FACILITIES = Object.freeze({
 
 // Values are the keys of hospital.beds.
 export const BED_TYPES = Object.freeze({
-  EMERGENCY: 'emergency',
   GENERAL: 'general',
   ICU: 'icu',
-  NICU: 'nicu',
 });
 
 export const LOCATION_SOURCE = Object.freeze({

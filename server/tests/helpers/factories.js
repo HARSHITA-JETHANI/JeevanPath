@@ -54,10 +54,8 @@ export async function makeHospital(overrides = {}) {
     specialties: [SPECIALTIES.GENERAL_EMERGENCY],
     facilities: [],
     beds: {
-      emergency: { total: 10, available: 5 },
-      general: { total: 20, available: 10 },
+      general: { total: 10, available: 5 },
       icu: { total: 4, available: 2 },
-      nicu: { total: 0, available: 0 },
       ...beds,
     },
     ...rest,

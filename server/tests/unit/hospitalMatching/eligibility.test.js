@@ -5,10 +5,8 @@ import { checkHospitalEligibility } from '../../../src/services/hospitalMatching
 import { ApiError } from '../../../src/utils/ApiError.js';
 
 const beds = (overrides = {}) => ({
-  emergency: { total: 10, available: 5 },
-  general: { total: 20, available: 10 },
+  general: { total: 10, available: 5 },
   icu: { total: 4, available: 2 },
-  nicu: { total: 0, available: 0 },
   ...overrides,
 });
 
@@ -84,15 +82,15 @@ describe('checkHospitalEligibility', () => {
     expect(breathing(['CARDIOLOGY']).codes).toEqual(['MISSING_SPECIALTY']);
   });
 
-  it('checks nicu beds for NEWBORN', () => {
-    const newborn = (nicu) =>
-      checkHospitalEligibility(cardiacHospital({ specialties: ['PEDIATRICS'], facilities: ['NICU'], beds: beds({ nicu }) }), {
+  it('checks ICU beds for NEWBORN (NICU is a required facility, the bed is an ICU bed)', () => {
+    const newborn = (icu) =>
+      checkHospitalEligibility(cardiacHospital({ specialties: ['PEDIATRICS'], facilities: ['NICU'], beds: beds({ icu }) }), {
         category: 'NEWBORN',
       });
     expect(newborn({ total: 2, available: 1 }).eligible).toBe(true);
     const full = newborn({ total: 2, available: 0 });
     expect(full.codes).toEqual(['NO_BEDS']);
-    expect(full.reasons[0]).toContain('NICU');
+    expect(full.reasons[0]).toContain('ICU');
   });
 
   it('reports every failing filter', () => {

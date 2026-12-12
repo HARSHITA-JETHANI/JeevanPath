@@ -258,7 +258,7 @@ describe('patient cancels and searches again', () => {
     expect((await e.patient('get', '/ambulance-options')).body.data.options).toHaveLength(3);
   });
 
-  it('accept and cancel at the same moment: exactly one wins and the ambulance matches it', async () => {
+  it('accept and cancel at the same moment: the final status and the ambulance always agree', async () => {
     for (let i = 0; i < 3; i += 1) {
       const { ambulances, agents } = await fleet();
       const e = await createEmergency();
@@ -269,8 +269,12 @@ describe('patient cancels and searches again', () => {
         e.patient('post', '/cancel').send({}),
       ]);
 
-      expect([accept.status, cancel.status].filter((s) => s === 200)).toHaveLength(1);
+      // Usually exactly one wins. Both can succeed only in the order accept -> cancel (a patient may cancel an
+      // accepted request); then the request must end CANCELLED and the ambulance must be free again.
+      const wins = [accept.status, cancel.status].filter((s) => s === 200).length;
+      expect(wins).toBeGreaterThanOrEqual(1);
       const status = await statusOf(e.id);
+      if (wins === 2) expect(status).toBe(S.CANCELLED);
       expect(await ambulanceStatus(ambulances[0])).toBe(
         status === S.ACCEPTED ? AMBULANCE_STATUS.ON_MISSION : AMBULANCE_STATUS.AVAILABLE,
       );

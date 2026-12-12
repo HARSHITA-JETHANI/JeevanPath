@@ -50,7 +50,7 @@ function announce(emergency) {
   notifyEmergency(emergency.publicId, 'emergency:status', { status: emergency.status });
 }
 
-const bedTypeFor = (category) => getCategoryRequirements(category)?.hospital?.bedType ?? BED_TYPES.EMERGENCY;
+const bedTypeFor = (category) => getCategoryRequirements(category)?.hospital?.bedType ?? BED_TYPES.GENERAL;
 const bedPath = (bedType) => `beds.${bedType}.available`;
 
 // ---------------------------------------------------------------------------------------------------------------

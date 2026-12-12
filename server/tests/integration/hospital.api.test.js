@@ -23,7 +23,7 @@ const HOSPITAL_SPOTS = [
 const body = {
   patientName: 'Hospital Demo',
   phone: '+919812345678',
-  category: 'OTHER', // needs GENERAL_EMERGENCY and an emergency bed (factory default)
+  category: 'OTHER', // needs GENERAL_EMERGENCY and a general bed (factory default)
   patientCount: 1,
   pickup: { lat: JAIPUR_CENTER.lat, lng: JAIPUR_CENTER.lng, source: 'MANUAL' },
 };
@@ -45,7 +45,7 @@ const makeHospitals = (count, extra = {}) =>
   Promise.all(HOSPITAL_SPOTS.slice(0, count).map((at) => makeHospital({ at, ...extra })));
 
 const staffFor = async (hospital) => loginAs(await makeHospitalStaff(hospital), undefined, app);
-const freeBeds = async (hospital, type = 'emergency') => (await Hospital.findById(hospital._id)).beds[type].available;
+const freeBeds = async (hospital, type = 'general') => (await Hospital.findById(hospital._id)).beds[type].available;
 const load = (id) => Emergency.findById(id).lean();
 
 /** A patient request accepted by a driver (recommendations are generated during accept). */
@@ -71,7 +71,7 @@ const eventTypes = async (id) => (await EmergencyEvent.find({ emergency: id }).s
 describe('recommendations', () => {
   it('stores the top 3 suitable hospitals when the driver accepts (never padded)', async () => {
     const hospitals = await makeHospitals(4);
-    await makeHospital({ at: HOSPITAL_SPOTS[0], beds: { emergency: { total: 10, available: 0 } } }); // no beds
+    await makeHospital({ at: HOSPITAL_SPOTS[0], beds: { general: { total: 10, available: 0 } } }); // no beds
     const m = await acceptedMission();
 
     const stored = (await load(m.id)).hospitalRecommendations;
@@ -172,12 +172,12 @@ describe('driver choice rules', () => {
   it('re-checks the hospital live: no beds left since the list was made -> 409', async () => {
     const [hospital] = await makeHospitals(1);
     const m = await acceptedMission();
-    await Hospital.updateOne({ _id: hospital._id }, { $set: { 'beds.emergency.available': 0 } });
+    await Hospital.updateOne({ _id: hospital._id }, { $set: { 'beds.general.available': 0 } });
 
     const res = await choose(m, hospital);
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('HOSPITAL_NO_LONGER_SUITABLE');
-    expect(res.body.error.details[0].message).toMatch(/emergency bed/);
+    expect(res.body.error.details[0].message).toMatch(/general bed/);
     expect((await load(m.id)).hospitalAssignment).toBeNull();
   });
 
@@ -222,7 +222,7 @@ describe('hospital answers', () => {
   });
 
   it('the last bed goes to exactly one of two ambulances acknowledged at the same time', async () => {
-    const [hospital] = await makeHospitals(1, { beds: { emergency: { total: 10, available: 1 } } });
+    const [hospital] = await makeHospitals(1, { beds: { general: { total: 10, available: 1 } } });
     const staff = await staffFor(hospital);
     const m1 = await acceptedMission();
     const m2 = await acceptedMission();
@@ -300,11 +300,11 @@ describe('capacity', () => {
     const [hospital] = await makeHospitals(1);
     const staff = await staffFor(hospital);
 
-    const ok = await staff.patch('/api/hospital/capacity').send({ beds: { icu: 1, emergency: 7 }, acceptingEmergencies: false });
+    const ok = await staff.patch('/api/hospital/capacity').send({ beds: { icu: 1, general: 7 }, acceptingEmergencies: false });
     expect(ok.status).toBe(200);
     expect(ok.body.data.hospital).toMatchObject({ acceptingEmergencies: false });
     expect(ok.body.data.hospital.beds.icu.available).toBe(1);
-    expect(ok.body.data.hospital.beds.emergency.available).toBe(7);
+    expect(ok.body.data.hospital.beds.general.available).toBe(7);
 
     const tooMany = await staff.patch('/api/hospital/capacity').send({ beds: { icu: 9 } });
     expect(tooMany.status).toBe(400);

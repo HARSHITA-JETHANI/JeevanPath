@@ -42,10 +42,7 @@ export function WaitingForDriver({ emergency, onCancel, busy }) {
       <p className="mt-1 text-xl font-bold text-slate-900">
         Waiting for {request.ambulance?.registrationNumber ?? 'the ambulance'} to respond
       </p>
-      <p className="text-sm text-slate-600">
-        {request.ambulance?.vehicleLevel} - {request.ambulance?.vehicleLevelLabel}
-        {request.etaMinutes != null && ` · about ${request.etaMinutes} min away`}
-      </p>
+      {request.etaMinutes != null && <p className="text-sm text-slate-600">About {request.etaMinutes} min away</p>}
       <div className="mt-4 flex items-center gap-4">
         <span className="font-mono text-3xl font-bold text-blue-900" aria-live="polite">
           {secondsLeft == null ? '--:--' : formatCountdown(secondsLeft)}
@@ -103,9 +100,6 @@ export function AssignedAmbulance({ emergency, onCancel, busy, canCancel }) {
     <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5">
       <p className="text-sm font-medium text-emerald-800">Ambulance assigned</p>
       <p className="mt-1 text-xl font-bold text-slate-900">{assigned?.ambulance?.registrationNumber}</p>
-      <p className="text-sm text-slate-600">
-        {assigned?.ambulance?.vehicleLevelLabel} · {assigned?.ambulance?.operatorName}
-      </p>
       {assigned?.driver && (
         <p className="mt-2 text-sm">
           Driver: <span className="font-medium">{assigned.driver.name}</span> ·{' '}

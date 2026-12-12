@@ -39,10 +39,8 @@ const hospitalSchema = new Schema(
     specialties: { type: [{ type: String, enum: Object.values(SPECIALTIES) }], default: [] },
     facilities: { type: [{ type: String, enum: Object.values(FACILITIES) }], default: [] },
     beds: {
-      [BED_TYPES.EMERGENCY]: { type: bedSchema, default: emptyBeds },
       [BED_TYPES.GENERAL]: { type: bedSchema, default: emptyBeds },
       [BED_TYPES.ICU]: { type: bedSchema, default: emptyBeds },
-      [BED_TYPES.NICU]: { type: bedSchema, default: emptyBeds },
     },
     capacityUpdatedAt: { type: Date, default: Date.now },
   },

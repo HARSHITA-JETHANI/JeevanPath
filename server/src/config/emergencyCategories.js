@@ -33,7 +33,7 @@ const CATEGORIES = {
       requiredFacilities: [F.CT_SCAN],
       preferredSpecialties: [],
       preferredFacilities: [F.ICU, F.MRI],
-      bedType: BED_TYPES.EMERGENCY,
+      bedType: BED_TYPES.GENERAL,
     },
   },
   TRAUMA: {
@@ -45,7 +45,7 @@ const CATEGORIES = {
       requiredFacilities: [F.CT_SCAN],
       preferredSpecialties: [S.ORTHOPEDICS],
       preferredFacilities: [F.BLOOD_BANK],
-      bedType: BED_TYPES.EMERGENCY,
+      bedType: BED_TYPES.GENERAL,
     },
   },
   BREATHING: {
@@ -81,7 +81,7 @@ const CATEGORIES = {
       requiredFacilities: [],
       preferredSpecialties: [],
       preferredFacilities: [F.ICU],
-      bedType: BED_TYPES.EMERGENCY,
+      bedType: BED_TYPES.GENERAL,
     },
   },
   NEWBORN: {
@@ -93,7 +93,7 @@ const CATEGORIES = {
       requiredFacilities: [F.NICU],
       preferredSpecialties: [],
       preferredFacilities: [],
-      bedType: BED_TYPES.NICU,
+      bedType: BED_TYPES.ICU,
     },
   },
   BURNS: {
@@ -105,7 +105,7 @@ const CATEGORIES = {
       requiredFacilities: [F.BURN_UNIT],
       preferredSpecialties: [],
       preferredFacilities: [F.ICU],
-      bedType: BED_TYPES.EMERGENCY,
+      bedType: BED_TYPES.GENERAL,
     },
   },
   OTHER: {
@@ -117,7 +117,7 @@ const CATEGORIES = {
       requiredFacilities: [],
       preferredSpecialties: [],
       preferredFacilities: [],
-      bedType: BED_TYPES.EMERGENCY,
+      bedType: BED_TYPES.GENERAL,
     },
   },
 };

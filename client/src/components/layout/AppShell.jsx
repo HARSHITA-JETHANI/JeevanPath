@@ -35,13 +35,6 @@ export default function AppShell() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
         <Outlet />
       </main>
-
-      <footer className="border-t border-slate-200 bg-white">
-        <p className="mx-auto max-w-6xl px-4 py-3 text-xs text-slate-500">
-          JeevanPath is a student demonstration project using fictional Jaipur data. It is NOT connected to India's 108/112
-          emergency services. In a real emergency, call 112.
-        </p>
-      </footer>
     </div>
   );
 }

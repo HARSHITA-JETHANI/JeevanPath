@@ -8,7 +8,7 @@ import Spinner from '../../components/ui/Spinner.jsx';
 import { useSocketEvents } from '../../realtime/socket.js';
 
 const POLL_MS = 15000; // safety net if a live update is missed
-const BED_LABELS = { emergency: 'Emergency', general: 'General', icu: 'ICU', nicu: 'NICU' };
+const BED_LABELS = { general: 'General', icu: 'ICU' };
 const time = (date) => new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 function CapacityCard({ hospital, onSave, busy }) {
@@ -46,7 +46,7 @@ function CapacityCard({ hospital, onSave, busy }) {
           {hospital.acceptingEmergencies ? 'Accepting emergencies' : 'Not accepting emergencies'}
         </button>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-3">
         {Object.entries(BED_LABELS).map(([key, label]) => (
           <label key={key} className="rounded-lg border border-slate-200 p-3 text-sm">
             <span className="text-slate-500">{label} beds free</span>

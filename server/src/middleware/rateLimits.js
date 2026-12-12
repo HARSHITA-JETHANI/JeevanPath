@@ -25,3 +25,10 @@ export const emergencyCreateLimiter = limiter({
   limit: 5,
   message: 'Too many emergency requests from this device. If this is a real emergency, call 112.',
 });
+
+// GET /api/meta/geocode - protects the shared OpenStreetMap address service.
+export const geocodeLimiter = limiter({
+  windowMinutes: 1,
+  limit: 20,
+  message: 'Too many address searches. Please wait a moment, use your location, or tap the map.',
+});
