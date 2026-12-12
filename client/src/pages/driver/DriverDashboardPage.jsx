@@ -34,7 +34,7 @@ function AmbulanceCard({ ambulance, onToggle, busy }) {
         <p className="text-sm text-slate-500">Your ambulance</p>
         <p className="text-xl font-bold">{ambulance.registrationNumber}</p>
         <p className="text-sm text-slate-600">
-          {ambulance.vehicleLevel} · {ambulance.operatorName}
+          {ambulance.vehicleLevel}
         </p>
         <p className={`mt-1 text-xs ${age > STALE_MINUTES ? 'text-amber-700' : 'text-slate-500'}`}>
           Location updated {age <= 0 ? 'just now' : `${age} min ago`} ({ambulance.locationSource.toLowerCase()})

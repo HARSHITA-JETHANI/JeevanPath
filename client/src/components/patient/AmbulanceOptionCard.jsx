@@ -28,7 +28,6 @@ export default function AmbulanceOptionCard({ option, highlighted, onHover, onRe
             <p className="text-sm text-slate-600">
               {option.vehicleLevel} - {option.vehicleLevelLabel}
             </p>
-            <p className="text-xs text-slate-500">{option.operatorName}</p>
           </div>
         </div>
         <div className="text-right">
