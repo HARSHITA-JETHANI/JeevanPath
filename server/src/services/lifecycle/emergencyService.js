@@ -3,15 +3,16 @@
 // by CZ-3's validate(); the Mongoose schema stays as a second line of defence.
 
 import { env } from '../../config/env.js';
-import { ACTOR_TYPES, VEHICLE_LEVEL_LABELS } from '../../config/constants.js';
+import { ACTOR_TYPES, DISPATCH_OUTCOME, VEHICLE_LEVEL_LABELS } from '../../config/constants.js';
 import { getCategoryRequirements } from '../../config/emergencyCategories.js';
 import { EMERGENCY_STATUS, EMERGENCY_STATUS_LABELS } from '../../config/emergencyStatus.js';
-import { Emergency } from '../../models/index.js';
+import { Ambulance, Emergency, User } from '../../models/index.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { fromGeoPoint, toGeoPoint } from '../../utils/geoPoint.js';
 import { generatePublicId } from '../../utils/publicId.js';
 import { findAndRankAmbulances } from '../ambulanceMatching/index.js';
 import { recordEmergencyCreated } from '../timeline/index.js';
+import { ACTIVE_MISSION_STATUSES, ambulancesTriedThisRound } from './dispatchService.js';
 import { generateTrackingToken, hashTrackingToken } from './trackingToken.js';
 
 const PUBLIC_ID_ATTEMPTS = 5;
@@ -94,13 +95,58 @@ export function toPatientView(emergency) {
   };
 }
 
-/** Ambulances already asked in the current round are not offered again (sequential reassignment, Stage 4). */
-function ambulancesTriedThisRound(emergency) {
-  const tried = emergency.dispatchAttempts
-    .filter((attempt) => attempt.round === emergency.dispatchRound)
-    .map((attempt) => String(attempt.ambulance));
-  if (emergency.currentRequest?.ambulance) tried.push(String(emergency.currentRequest.ambulance));
-  return [...new Set(tried)];
+function ambulanceSummary(ambulance) {
+  if (!ambulance) return null;
+  return {
+    registrationNumber: ambulance.registrationNumber,
+    vehicleLevel: ambulance.vehicleLevel,
+    vehicleLevelLabel: VEHICLE_LEVEL_LABELS[ambulance.vehicleLevel] ?? ambulance.vehicleLevel,
+    operatorName: ambulance.operatorName,
+    location: fromGeoPoint(ambulance.location),
+  };
+}
+
+/**
+ * Full patient view with live dispatch details:
+ *   request  - the driver currently being asked (with the stored deadline) while AMBULANCE_REQUESTED
+ *   assigned - the accepted ambulance and its driver's contact during an active mission
+ *   attemptsThisRound, serverNow (countdowns use server time, not the phone's clock)
+ */
+export async function getPatientView(emergencyId) {
+  const emergency = await Emergency.findById(emergencyId).lean();
+  if (!emergency) throw new ApiError(404, 'NOT_FOUND', 'Emergency not found');
+  const view = toPatientView(emergency);
+
+  view.attemptsThisRound = emergency.dispatchAttempts.filter((a) => a.round === emergency.dispatchRound).length;
+  view.request = null;
+  view.assigned = null;
+  view.serverNow = new Date().toISOString();
+
+  if (emergency.status === EMERGENCY_STATUS.AMBULANCE_REQUESTED && emergency.currentRequest) {
+    const request = emergency.currentRequest;
+    const ambulance = await Ambulance.findById(request.ambulance).lean();
+    view.request = {
+      ambulance: ambulanceSummary(ambulance),
+      rank: request.rank,
+      etaMinutes: request.etaSeconds == null ? null : Math.ceil(request.etaSeconds / 60),
+      requestedAt: request.requestedAt,
+      expiresAt: request.expiresAt,
+    };
+  }
+
+  if (emergency.ambulance && ACTIVE_MISSION_STATUSES.includes(emergency.status)) {
+    const [ambulance, driver] = await Promise.all([
+      Ambulance.findById(emergency.ambulance).lean(),
+      User.findById(emergency.driver).select('name phone').lean(),
+    ]);
+    const accepted = emergency.dispatchAttempts.find((a) => a.outcome === DISPATCH_OUTCOME.ACCEPTED);
+    view.assigned = {
+      ambulance: ambulanceSummary(ambulance),
+      driver: driver ? { name: driver.name, phone: driver.phone } : null,
+      etaMinutesAtAcceptance: accepted?.etaSeconds == null ? null : Math.ceil(accepted.etaSeconds / 60),
+    };
+  }
+  return view;
 }
 
 /**

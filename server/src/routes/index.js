@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { getHealth } from '../controllers/meta.controller.js';
 import authRoutes from './auth.routes.js';
+import driverRoutes from './driver.routes.js';
 import emergencyRoutes from './emergencies.routes.js';
 import metaRoutes from './meta.routes.js';
 import timelineRoutes from './timeline.routes.js';
@@ -14,6 +15,7 @@ router.use('/meta', metaRoutes);
 router.use('/auth', authRoutes);
 router.use('/emergencies', emergencyRoutes);
 router.use(timelineRoutes); // CZ-4: full paths /emergencies/:publicId/timeline, /driver/..., /hospital/...
-// Stage 4+: router.use('/driver', ...), router.use('/hospital', ...)
+router.use('/driver', driverRoutes);
+// Stage 5: router.use('/hospital', ...)
 
 export default router;

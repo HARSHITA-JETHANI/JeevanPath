@@ -11,8 +11,8 @@ const EQUIPMENT_LABELS = {
   WHEELCHAIR_LIFT: 'Wheelchair lift',
 };
 
-// One ranked ambulance option. Choosing it (sending the request to the driver) is wired up in Stage 4.
-export default function AmbulanceOptionCard({ option, highlighted, onHover }) {
+// One ranked ambulance option. "Request this ambulance" asks its driver (2 minutes to answer).
+export default function AmbulanceOptionCard({ option, highlighted, onHover, onRequest, busy, disabled }) {
   const estimated = option.routingMethod !== 'OSRM';
   return (
     <li
@@ -45,11 +45,11 @@ export default function AmbulanceOptionCard({ option, highlighted, onHover }) {
       </p>
       <button
         type="button"
-        disabled
-        title="Sending the request to the driver is added in the next development stage"
-        className="mt-3 w-full cursor-not-allowed rounded-lg bg-slate-200 px-4 py-2 font-medium text-slate-500"
+        onClick={() => onRequest(option)}
+        disabled={disabled || busy}
+        className="mt-3 w-full rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-slate-300"
       >
-        Request this ambulance (coming in Stage 4)
+        {busy ? 'Sending request...' : 'Request this ambulance'}
       </button>
     </li>
   );

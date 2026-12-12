@@ -105,6 +105,8 @@ The allowed transitions table belongs to CZ-4.
   `validators/emergency.schemas.js`: `emergencyCreateSchema` (phone normalised to `+91XXXXXXXXXX`),
   `selectAmbulanceSchema`, `cancelEmergencySchema`, `publicIdParamSchema`, `isServiceAreaIssue`.
   `validators/auth.schemas.js` (Claude): `loginSchema`.
+  Note: each `validate()` call replaces `req.validated`, so a route that needs params AND body in
+  `req.validated` must use ONE call: `validate({ params, body })`.
 - **CZ-4** `services/timeline/index.js`: `ALLOWED_TRANSITIONS` (the only status machine), `canTransition`,
   `getAllowedNextStatuses`, `assertTransition`; `transitionEmergency({ emergencyId, to, actor, from, note, guard,
   update, eventData })` -> `{ emergency, event, from }` - the ONLY way to change `Emergency.status`. One conditional

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as authApi from '../api/auth.js';
+import { reconnectSocket } from '../realtime/socket.js';
 
 // Holds the logged-in staff profile: { user, ambulance, hospital } or null.
 // The session itself lives in an httpOnly cookie that JavaScript cannot read, so on page load we ask
@@ -25,6 +26,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (email, password) => {
     const data = await authApi.login(email, password);
     setProfile(data);
+    reconnectSocket(); // join the driver/hospital room with the new session cookie
     return data;
   }, []);
 
@@ -33,6 +35,7 @@ export function AuthProvider({ children }) {
       await authApi.logout();
     } finally {
       setProfile(null);
+      reconnectSocket(); // leave the staff room
     }
   }, []);
 

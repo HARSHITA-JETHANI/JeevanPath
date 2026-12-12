@@ -1,4 +1,5 @@
-import { createEmergency, getAmbulanceOptions, toPatientView } from '../services/lifecycle/emergencyService.js';
+import { cancelEmergency, searchAgain, selectAmbulance } from '../services/lifecycle/dispatchService.js';
+import { createEmergency, getAmbulanceOptions, getPatientView, toPatientView } from '../services/lifecycle/emergencyService.js';
 import { sendSuccess } from '../utils/respond.js';
 
 // POST /api/emergencies
@@ -17,12 +18,30 @@ export async function create(req, res) {
   );
 }
 
-// GET /api/emergencies/:publicId  (requireTrackingAccess sets req.emergency)
-export function getOne(req, res) {
-  sendSuccess(res, { emergency: toPatientView(req.emergency) });
+// GET /api/emergencies/:publicId  (requireTrackingAccess sets req.emergency and req.actor)
+export async function getOne(req, res) {
+  sendSuccess(res, { emergency: await getPatientView(req.emergency._id) });
 }
 
 // GET /api/emergencies/:publicId/ambulance-options
 export async function ambulanceOptions(req, res) {
   sendSuccess(res, await getAmbulanceOptions(req.emergency));
+}
+
+// POST /api/emergencies/:publicId/select-ambulance  { ambulanceId }
+export async function select(req, res) {
+  await selectAmbulance(req.emergency._id, req.body.ambulanceId, req.actor);
+  sendSuccess(res, { emergency: await getPatientView(req.emergency._id) });
+}
+
+// POST /api/emergencies/:publicId/search-again
+export async function retrySearch(req, res) {
+  await searchAgain(req.emergency._id, req.actor);
+  sendSuccess(res, { emergency: await getPatientView(req.emergency._id) });
+}
+
+// POST /api/emergencies/:publicId/cancel  { reason? }
+export async function cancel(req, res) {
+  await cancelEmergency(req.emergency._id, req.actor, req.body.reason);
+  sendSuccess(res, { emergency: await getPatientView(req.emergency._id) });
 }

@@ -2,6 +2,9 @@ import http from 'node:http';
 import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { connectDb, disconnectDb } from './config/db.js';
+import { attachSocketServer } from './realtime/socket.js';
+import { recoverDispatch } from './services/lifecycle/dispatchService.js';
+import { clearAllTimers } from './services/lifecycle/dispatchTimers.js';
 
 async function start() {
   try {
@@ -13,7 +16,7 @@ async function start() {
   }
 
   const server = http.createServer(createApp());
-  // Stage 4: Socket.IO is attached to `server` here, then dispatch timers are recovered.
+  const io = attachSocketServer(server);
 
   server.on('error', (err) => {
     if (err.code === 'EADDRINUSE') {
@@ -25,12 +28,20 @@ async function start() {
     process.exit(1);
   });
 
-  server.listen(env.API_PORT, () => {
+  server.listen(env.API_PORT, async () => {
     console.log(`JeevanPath API listening on http://localhost:${env.API_PORT}/api (database: ${env.MONGODB_URI})`);
+    try {
+      const recovered = await recoverDispatch();
+      if (Object.values(recovered).some(Boolean)) console.log('Dispatch recovery:', recovered);
+    } catch (err) {
+      console.error('Dispatch recovery failed:', err);
+    }
   });
 
   const shutdown = (signal) => {
     console.log(`${signal} received, shutting down...`);
+    clearAllTimers();
+    io.close();
     server.close(async () => {
       await disconnectDb();
       process.exit(0);

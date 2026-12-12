@@ -110,7 +110,10 @@ Field-level details: [contracts/shared-contracts.md](contracts/shared-contracts.
 | Hospital | `GET /hospital/dashboard`, `PATCH /hospital/beds`, `PATCH /hospital/profile`, `POST /hospital/emergencies/:id/acknowledge`, `…/reject`, `…/handover`, `GET …/timeline` (CZ-4), `GET /hospital/history` |
 
 🔑 = `X-Tracking-Token` header. Implemented so far: Meta and Auth (Stage 1); `POST /emergencies`,
-`GET /emergencies/:publicId` and `GET …/ambulance-options` (Stage 2, ranking by CZ-1). `ambulance-options` answers
+`GET /emergencies/:publicId` and `GET …/ambulance-options` (Stage 2, ranking by CZ-1); timelines (CZ-4);
+Stage 4 dispatch: `POST …/select-ambulance`, `…/search-again`, `…/cancel`, `GET /driver/dashboard`,
+`PATCH /driver/availability`, `POST /driver/emergencies/:id/accept|decline|status` (code in
+`services/lifecycle/dispatchService.js`, timers in `dispatchTimers.js`, sockets in `realtime/`). `ambulance-options` answers
 `409 NOT_SEARCHING` unless the status is SEARCHING or NO_AMBULANCE_AVAILABLE, and skips ambulances already asked in
 the current dispatch round.
 

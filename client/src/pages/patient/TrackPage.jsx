@@ -1,17 +1,34 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CircleMarker, Tooltip } from 'react-leaflet';
 import { Link, useParams } from 'react-router-dom';
-import { fetchAmbulanceOptions, fetchEmergency, fetchTimeline } from '../../api/emergencies.js';
+import {
+  cancelEmergency,
+  fetchAmbulanceOptions,
+  fetchEmergency,
+  fetchTimeline,
+  searchAgain,
+  selectAmbulance,
+} from '../../api/emergencies.js';
 import { fetchServiceArea } from '../../api/meta.js';
 import JaipurMap from '../../components/map/JaipurMap.jsx';
 import AmbulanceOptionCard from '../../components/patient/AmbulanceOptionCard.jsx';
+import {
+  AssignedAmbulance,
+  FinalState,
+  FindingNext,
+  NoAmbulance,
+  WaitingForDriver,
+} from '../../components/patient/StatusPanels.jsx';
 import Timeline from '../../components/patient/Timeline.jsx';
 import ErrorBanner from '../../components/ui/ErrorBanner.jsx';
 import Spinner from '../../components/ui/Spinner.jsx';
-import { EMPTY_REASON_TEXT } from '../../utils/format.js';
+import { useSocketEvents } from '../../realtime/socket.js';
 import { readTrackingToken, trackingUrl } from '../../utils/trackingToken.js';
 
-const OPTION_STATUSES = new Set(['SEARCHING', 'NO_AMBULANCE_AVAILABLE']);
+const MISSION_STATUSES = new Set(['ACCEPTED', 'EN_ROUTE_TO_PICKUP', 'AT_PICKUP', 'PATIENT_ONBOARD', 'EN_ROUTE_TO_HOSPITAL', 'AT_HOSPITAL']);
+const CANCELLABLE = new Set(['SEARCHING', 'AMBULANCE_REQUESTED', 'NO_AMBULANCE_AVAILABLE', 'ACCEPTED', 'EN_ROUTE_TO_PICKUP', 'AT_PICKUP']);
+const TERMINAL = new Set(['COMPLETED', 'CANCELLED']);
+const POLL_MS = 15000; // safety net if a live update is missed
 
 function TrackingLinkBox({ publicId, token }) {
   const [copied, setCopied] = useState(false);
@@ -39,31 +56,17 @@ function TrackingLinkBox({ publicId, token }) {
   );
 }
 
-function NoAmbulance({ reason, onRetry }) {
-  return (
-    <div className="rounded-xl border border-red-200 bg-red-50 p-5">
-      <p className="text-lg font-semibold text-red-800">{EMPTY_REASON_TEXT[reason] ?? 'No suitable ambulance is available right now.'}</p>
-      <p className="mt-1 text-red-700">Please call the national emergency number now. You can also search again in a moment.</p>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <a href="tel:112" className="rounded-lg bg-red-600 px-5 py-2.5 text-lg font-bold text-white hover:bg-red-700">
-          Call 112
-        </a>
-        <button type="button" onClick={onRetry} className="rounded-lg border border-red-300 bg-white px-4 py-2.5 font-medium text-red-700 hover:bg-red-100">
-          Search again
-        </button>
-      </div>
-    </div>
-  );
-}
+const marker = (color) => ({ color, fillColor: color, fillOpacity: 0.85 });
 
-// Patient's private page for one emergency. Stage 2: request summary + ranked ambulance options.
-// Stage 4 adds choosing an ambulance and the live status; Stage 6 adds live tracking on the map.
+// Patient's private page for one emergency: choose an ambulance, then follow the request live.
 export default function TrackPage() {
   const { publicId } = useParams();
   const token = useMemo(() => readTrackingToken(publicId), [publicId]);
   const [base, setBase] = useState({ loading: true, error: null, emergency: null, serviceArea: null, timeline: [] });
   const [opts, setOpts] = useState({ loading: false, error: null, data: null });
+  const [action, setAction] = useState({ busy: null, error: null });
   const [hovered, setHovered] = useState(null);
+  const serviceAreaRef = useRef(null);
 
   const loadOptions = useCallback(async () => {
     setOpts((o) => ({ ...o, loading: true, error: null }));
@@ -74,25 +77,74 @@ export default function TrackPage() {
     }
   }, [publicId, token]);
 
-  const load = useCallback(async () => {
-    if (!token) return;
-    setBase((b) => ({ ...b, loading: true, error: null }));
-    try {
-      const [emergency, serviceArea, timeline] = await Promise.all([
-        fetchEmergency(publicId, token),
-        fetchServiceArea(),
-        fetchTimeline(publicId, token),
-      ]);
-      setBase({ loading: false, error: null, emergency, serviceArea, timeline });
-      if (OPTION_STATUSES.has(emergency.status)) loadOptions();
-    } catch (error) {
-      setBase((b) => ({ ...b, loading: false, error }));
-    }
-  }, [publicId, token, loadOptions]);
+  // Reloads everything from the API (REST is the source of truth; sockets only tell us to reload).
+  const reload = useCallback(
+    async ({ quiet = false } = {}) => {
+      if (!token) return;
+      if (!quiet) setBase((b) => ({ ...b, loading: !b.emergency, error: null }));
+      try {
+        serviceAreaRef.current ??= fetchServiceArea(); // loaded once
+        const [emergency, timeline, serviceArea] = await Promise.all([
+          fetchEmergency(publicId, token),
+          fetchTimeline(publicId, token),
+          serviceAreaRef.current,
+        ]);
+        setBase({ loading: false, error: null, emergency, serviceArea, timeline });
+        if (emergency.status === 'SEARCHING' && emergency.attemptsThisRound === 0) loadOptions();
+      } catch (error) {
+        serviceAreaRef.current = null; // retry it next time
+        setBase((b) => ({ ...b, loading: false, error }));
+      }
+    },
+    [publicId, token, loadOptions],
+  );
 
   useEffect(() => {
-    load();
-  }, [load]);
+    reload();
+  }, [reload]);
+
+  // Live updates: join this request's room (token checked by the server) and reload on every change.
+  useSocketEvents(
+    ['emergency:status'],
+    (_name, payload) => payload?.publicId === publicId && reload({ quiet: true }),
+    (socket) => {
+      if (!token) return;
+      socket.emit('emergency:subscribe', { publicId, token });
+      reload({ quiet: true });
+    },
+  );
+
+  const status = base.emergency?.status;
+  useEffect(() => {
+    if (!status || TERMINAL.has(status)) return undefined;
+    const id = setInterval(() => reload({ quiet: true }), POLL_MS);
+    return () => clearInterval(id);
+  }, [status, reload]);
+
+  const run = async (name, fn) => {
+    setAction({ busy: name, error: null });
+    try {
+      const emergency = await fn();
+      setBase((b) => ({ ...b, emergency }));
+      setAction({ busy: null, error: null });
+      reload({ quiet: true });
+    } catch (error) {
+      setAction({ busy: null, error });
+      if (error.code === 'AMBULANCE_UNAVAILABLE') loadOptions();
+      reload({ quiet: true });
+    }
+  };
+
+  const requestAmbulance = (option) => run(`select:${option.ambulanceId}`, () => selectAmbulance(publicId, token, option.ambulanceId));
+  const retry = () => run('search', async () => {
+    const emergency = await searchAgain(publicId, token);
+    loadOptions();
+    return emergency;
+  });
+  const cancel = () => {
+    if (!window.confirm('Cancel this ambulance request?')) return;
+    run('cancel', () => cancelEmergency(publicId, token, 'Cancelled by patient'));
+  };
 
   if (!token) {
     return (
@@ -109,11 +161,64 @@ export default function TrackPage() {
   }
 
   if (base.loading) return <Spinner label="Loading your request..." />;
-  if (base.error) return <ErrorBanner error={base.error} onRetry={load} />;
+  if (!base.emergency) return <ErrorBanner error={base.error} onRetry={() => reload()} />;
 
   const { emergency, serviceArea } = base;
   const options = opts.data?.options ?? [];
-  const showOptions = OPTION_STATUSES.has(emergency.status);
+  const choosing = emergency.status === 'SEARCHING' && emergency.attemptsThisRound === 0;
+  const canCancel = CANCELLABLE.has(emergency.status);
+
+  let panel;
+  if (choosing) {
+    panel = (
+      <>
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold">Nearby ambulances (fastest first)</h2>
+          <button type="button" onClick={loadOptions} disabled={opts.loading} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100 disabled:opacity-60">
+            {opts.loading ? 'Refreshing...' : 'Refresh'}
+          </button>
+        </div>
+        {opts.loading && !opts.data && <Spinner label="Finding nearby ambulances..." />}
+        <ErrorBanner error={opts.error} onRetry={loadOptions} />
+        {opts.data && options.length === 0 && <NoAmbulance reason={opts.data.meta.emptyReason} onRetry={loadOptions} busy={opts.loading} />}
+        {options.length > 0 && (
+          <>
+            <p className="text-sm text-slate-600">Choose one. Its driver gets 2 minutes to accept; if not, we ask the next one for you.</p>
+            <ul className="space-y-3">
+              {options.map((option) => (
+                <AmbulanceOptionCard
+                  key={option.ambulanceId}
+                  option={option}
+                  highlighted={hovered === option.ambulanceId}
+                  onHover={setHovered}
+                  onRequest={requestAmbulance}
+                  busy={action.busy === `select:${option.ambulanceId}`}
+                  disabled={Boolean(action.busy)}
+                />
+              ))}
+            </ul>
+            <p className="text-xs text-slate-500">
+              Travel times come from OpenStreetMap road routing (public OSRM demo server). When it is unavailable, times are
+              estimated from straight-line distance and marked as an estimate.
+            </p>
+          </>
+        )}
+      </>
+    );
+  } else if (emergency.status === 'SEARCHING') {
+    panel = <FindingNext />;
+  } else if (emergency.status === 'AMBULANCE_REQUESTED' && emergency.request) {
+    panel = <WaitingForDriver key={emergency.request.expiresAt} emergency={emergency} onCancel={cancel} busy={action.busy === 'cancel'} />;
+  } else if (emergency.status === 'NO_AMBULANCE_AVAILABLE') {
+    panel = <NoAmbulance reason={null} onRetry={retry} busy={action.busy === 'search'} onCancel={cancel} cancelBusy={action.busy === 'cancel'} />;
+  } else if (MISSION_STATUSES.has(emergency.status)) {
+    panel = <AssignedAmbulance emergency={emergency} onCancel={cancel} busy={action.busy === 'cancel'} canCancel={canCancel} />;
+  } else {
+    panel = <FinalState emergency={emergency} />;
+  }
+
+  const requested = emergency.request?.ambulance;
+  const assigned = emergency.assigned?.ambulance;
 
   return (
     <div className="space-y-6">
@@ -131,58 +236,33 @@ export default function TrackPage() {
         </a>
       </section>
 
-      <TrackingLinkBox publicId={emergency.publicId} token={token} />
+      {!TERMINAL.has(emergency.status) && <TrackingLinkBox publicId={emergency.publicId} token={token} />}
 
       <section className="grid gap-6 lg:grid-cols-5">
         <div className="space-y-3 lg:col-span-3">
-          {showOptions ? (
-            <>
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold">Nearby ambulances (fastest first)</h2>
-                <button type="button" onClick={loadOptions} disabled={opts.loading} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100 disabled:opacity-60">
-                  {opts.loading ? 'Refreshing...' : 'Refresh'}
-                </button>
-              </div>
-              {opts.loading && !opts.data && <Spinner label="Finding nearby ambulances..." />}
-              <ErrorBanner error={opts.error} onRetry={loadOptions} />
-              {opts.data && options.length === 0 && <NoAmbulance reason={opts.data.meta.emptyReason} onRetry={loadOptions} />}
-              {options.length > 0 && (
-                <>
-                  <ul className="space-y-3">
-                    {options.map((option) => (
-                      <AmbulanceOptionCard key={option.ambulanceId} option={option} highlighted={hovered === option.ambulanceId} onHover={setHovered} />
-                    ))}
-                  </ul>
-                  <p className="text-xs text-slate-500">
-                    Travel times come from OpenStreetMap road routing (public OSRM demo server). When it is unavailable, times are
-                    estimated from straight-line distance and marked as an estimate.
-                  </p>
-                </>
-              )}
-            </>
-          ) : (
-            <div className="rounded-xl border border-slate-200 bg-white p-5 text-slate-600">
-              Live status updates for this request are added in a later development stage.
-            </div>
-          )}
+          <ErrorBanner error={action.error} />
+          {panel}
         </div>
 
         <div className="space-y-4 lg:col-span-2">
           <JaipurMap serviceArea={{ ...serviceArea, center: { lat: emergency.pickup.lat, lng: emergency.pickup.lng } }} className="h-80 lg:h-[28rem]">
-            <CircleMarker center={[emergency.pickup.lat, emergency.pickup.lng]} radius={10} pathOptions={{ color: '#b91c1c', fillColor: '#dc2626', fillOpacity: 0.9 }}>
+            <CircleMarker center={[emergency.pickup.lat, emergency.pickup.lng]} radius={10} pathOptions={marker('#dc2626')}>
               <Tooltip permanent direction="top" offset={[0, -10]}>
                 You
               </Tooltip>
             </CircleMarker>
-            {options.map((o) => (
-              <CircleMarker
-                key={o.ambulanceId}
-                center={[o.location.lat, o.location.lng]}
-                radius={hovered === o.ambulanceId ? 11 : 8}
-                pathOptions={{ color: '#1e40af', fillColor: '#2563eb', fillOpacity: 0.85 }}
-              >
-                <Tooltip direction="top" permanent={hovered === o.ambulanceId}>
-                  #{o.rank} {o.registrationNumber} · ~{o.etaMinutes} min
+            {choosing &&
+              options.map((o) => (
+                <CircleMarker key={o.ambulanceId} center={[o.location.lat, o.location.lng]} radius={hovered === o.ambulanceId ? 11 : 8} pathOptions={marker('#2563eb')}>
+                  <Tooltip direction="top" permanent={hovered === o.ambulanceId}>
+                    #{o.rank} {o.registrationNumber} · ~{o.etaMinutes} min
+                  </Tooltip>
+                </CircleMarker>
+              ))}
+            {[requested, assigned].filter(Boolean).map((a) => (
+              <CircleMarker key={a.registrationNumber} center={[a.location.lat, a.location.lng]} radius={10} pathOptions={marker('#2563eb')}>
+                <Tooltip permanent direction="top" offset={[0, -10]}>
+                  {a.registrationNumber}
                 </Tooltip>
               </CircleMarker>
             ))}
@@ -193,3 +273,4 @@ export default function TrackPage() {
     </div>
   );
 }
+
