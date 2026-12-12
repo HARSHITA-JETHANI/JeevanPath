@@ -85,9 +85,10 @@ Hospital sub-status `hospitalAssignment.status`: AWAITING_ACK, ACKNOWLEDGED, REJ
 
 ## 5. Hospital matching and driver-controlled selection
 
-- Only after ACCEPTED. CZ-2 evaluates **all** hospitals: hard filters (accepting emergencies, any-of required
-  specialty, all required facilities, `beds[bedType].available > 0`), then sorts by compatibility tier ↓, ETA ↑,
-  distance ↑, name ↑. No weights. Returns **at most 3**, never padded.
+- Only after ACCEPTED. CZ-2 evaluates the **nearest 10 hospitals accepting emergencies** (plus any that already
+  rejected this emergency, so it can report that): hard filters (any-of required specialty, all required facilities,
+  `beds[bedType].available >= patientCount`, not already rejected), then sorts by compatibility tier ↓, ETA ↑,
+  distance ↑, name ↑, id ↑. No weights. Returns **at most 3**, never padded.
 - Driver selects one from the latest stored list (`hospitalRecommendations`), re-checked live → AWAITING_ACK →
   `hospital:incoming`.
 - Hospital acknowledges → atomic bed reservation (`409 NO_BED_AVAILABLE` if it hit 0) → ACKNOWLEDGED; hospital joins

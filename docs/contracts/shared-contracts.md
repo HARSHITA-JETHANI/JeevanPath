@@ -94,6 +94,15 @@ The allowed transitions table belongs to CZ-4.
 
 ## Integrated CodeZero modules
 
+- **CZ-2** `services/hospitalMatching/index.js`: `findAndRankHospitals({ origin, category, patientCount = 1,
+  excludeHospitalIds = [], limit = 3, candidatePool = 10 })` -> `{ hospitals, meta }`. Each hospital:
+  `{ hospitalId, name, address, phone, location, rank, etaSeconds, etaMinutes, distanceMeters, routingMethod, bedType,
+  bedsAvailable, matchedSpecialties, matchedFacilities, reasons }`. `meta: { evaluated, eligible, routingMethod
+  (null when nothing routed), generatedAt, emptyReason? }`; emptyReason: `NO_HOSPITAL_ACCEPTING`,
+  `NO_SPECIALTY_MATCH`, `NO_BEDS_AVAILABLE`, `ALL_EXCLUDED`. Also `checkHospitalEligibility(hospital, { category,
+  patientCount, excludeHospitalIds })` -> `{ eligible, reasons, codes }` (used to re-check the driver's choice),
+  `rankHospitals(candidates, { category })`. Read-only; errors `400 INVALID_MATCHING_INPUT`, `400 INVALID_CATEGORY`.
+
 - **CZ-1** `services/ambulanceMatching/index.js`: `findAndRankAmbulances({ pickup, category, patientCount,
   excludeAmbulanceIds = [], limit = 5 })` -> `{ candidates, meta }` (meta.emptyReason: `NONE_IN_RADIUS`,
   `NONE_MATCH_CAPABILITY`, `NONE_MATCH_CAPACITY`), `isAmbulanceEligible`, `rankAmbulanceCandidates`,

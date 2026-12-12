@@ -10,7 +10,8 @@ free bed from the top three recommendations.
 **Status:** Stage 1 (foundation), CZ-1 (ambulance ranking, by CodeZero), Stage 2 (patient request form and ranked
 ambulance list), CZ-3 (request validation, by CodeZero) and its Stage 3 integration, and CZ-4 (status rules and
 timeline, by CodeZero) and Stage 4 (dispatch: driver request with 2-minute deadline, automatic reassignment,
-cancel, driver mission steps, live updates) complete. Next: CZ-2 (hospital matching), then Stage 5. See [docs/architecture.md](docs/architecture.md).
+cancel, driver mission steps, live updates) and CZ-2 (hospital matching, by CodeZero) complete.
+Next: Stage 5 (driver chooses a hospital, hospital acknowledges with a bed reservation, hospital dashboard). See [docs/architecture.md](docs/architecture.md).
 
 ## Tech stack
 
